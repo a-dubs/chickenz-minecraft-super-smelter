@@ -197,7 +197,7 @@ footer a{flex:none}
 <path fill="#102e40" d="M11 11h18v5H11zm0 12h3v-3h12v3h3v8H11z"/>
 <path fill="#ff9447" d="M14 25h3v2h2v-5h3v3h2v-2h2v7H14z"/><path fill="#ffe2a0" d="M18 27h5v3h-5z"/>
 </svg><span>Super smelter<small>Design &amp; build journal</small></span></a>
-<div class="stamp">Draft 02 &nbsp;·&nbsp; <time datetime="2026-12-16">16 Dec 2026</time></div>
+<div class="stamp">Draft 03 &nbsp;·&nbsp; <time datetime="2026-12-16">16 Dec 2026</time></div>
 </div></div></header>
 <nav aria-label="Document sections"><div class="wrap"><div class="tabs">
 <a href="#plan" aria-current="page">Plan</a><a href="#layout">Layout</a><a href="#math">Math</a><a href="#circuits">Circuits</a><a href="#journal">Journal</a>
@@ -284,15 +284,15 @@ footer a{flex:none}
 </div>
 <div class="band"><h2>How a job runs</h2></div>
 <div class="grid2">
-<div><h3>Load on the balcony</h3><p>Put loose items in one chest and shulkers in the other. A dispenser places the box. The cart takes its contents directly, just as it would from the loose chest. Collect empty boxes upstairs.</p>
-<h3>Send one cart every ten seconds</h3><p>One departure gate serves both bays. Each arm takes 12 items out and 12 back. The empty cart climbs home on its own track. A separate local cart distributes processed kelp blocks from the farm.</p></div>
+<div><h3>Load on the balcony</h3><p>Deposit packed boxes in the barrel or put loose items in the reusable shulker and close it. Both routes feed <a href="#boxes">one box dispenser</a>. Every cart loads from a placed box.</p>
+<h3>Send one cart every ten seconds</h3><p>One gate serves the shared loading bay. Each arm takes 12 items out and 12 back. The empty cart climbs home on its own track. A separate local cart distributes processed kelp blocks from the farm.</p></div>
 <div><h3>Choose the destination</h3><p>Four arm buffers feed four droppers into a common water stream. The balcony lever routes finished items up to the return chest or on to storage. The branch can move to suit the build.</p>
 <h3>Finish the last load</h3><p>Send the last partial cart automatically. For 37 items, A gets 24 and B gets 13. Keep the return path and output collection running until all carts return and all results arrive.</p></div>
 </div>
 <div class="note"><p><b>Working design · Option A.</b> All chunks stay loaded. Peak rate assumes 20 game ticks/s, continuous compatible 64-stack inputs, one result per smelt, a steady fuel supply and clear outputs.</p></div>
 <h2>What we know</h2>
 <table><thead><tr><th>State</th><th>How to read this plan</th></tr></thead><tbody>
-<tr><td><span class="tag">Chosen</span></td><td>Our design decisions, including the plus shape, returning carts, two inputs and two destinations. These stay fixed until we decide to change them.</td></tr>
+<tr><td><span class="tag">Chosen</span></td><td>Our decisions include four arms, two inputs, one loading bay and two destinations. These stay fixed until we decide to change them.</td></tr>
 <tr><td><span class="tag est">Estimate</span></td><td>Use the printed value in the math. Replace it with a measured value once the real route or circuit exists.</td></tr>
 <tr><td><span class="tag open">Untested</span></td><td>The behavior we want from a circuit. A successful in-game test earns a dated entry with the result and game version.</td></tr>
 </tbody></table>
@@ -320,13 +320,14 @@ footer a{flex:none}
 <path d="M-10 -175V-154M-13 -103V-78" stroke="#628091" stroke-width="4"/>
 </g>
 <g id="hoppercar"><path d="M-16 -14H16L13 -3H-13Z" fill="#8babb9" stroke="#def2f6" stroke-width="1.7"/><path d="M-10 -13V-20H10V-13Z" fill="#3d6272" stroke="#def2f6"/><g fill="#c2d3da" stroke="#102e40" stroke-width="2"><circle cx="-8" r="3.7"/><circle cx="8" r="3.7"/></g></g>
-<g id="chestp"><rect width="37" height="22" rx="2" fill="#ba7237" stroke="#ffd09a" stroke-width="1.2"/><path d="M0 8H37" stroke="#6b4227" stroke-width="2"/><rect x="16" y="6" width="5" height="8" fill="#f4deac"/></g>
+
 </defs>
 <path fill="url(#rock)" d="M0 96H179V270H860V394H0Z"/>
 <path fill="#0f2a39" d="M38 108H170V286H781V378H38Z"/>
 <path stroke="#83a3b2" stroke-width="2" fill="none" d="M179 120V270H854M81 108V96H241V108H81"/>
 <path d="M79 91H242V101H79ZM177 107H218V119H177ZM177 119H204V129H177Z" fill="#7c9ba9"/>
-<use href="#chestp" x="90" y="68"/><use href="#chestp" x="139" y="68"/>
+<g transform="translate(94 59)"><rect width="29" height="31" fill="#bc824c" stroke="#f7c381"/><path stroke="#694828" stroke-width="4" d="M0 6H29M0 25H29"/><circle cx="14.5" cy="15.5" r="4" fill="#754523"/></g>
+<g transform="translate(141 60)"><rect width="30" height="30" fill="#83669e" stroke="#e2cff6"/><path d="M0 15H30V0H0Z" fill="#bc9eda"/><path stroke="#483862" stroke-width="3" d="M0 16H30"/></g>
 <path d="M194 91V71H235V91M214 73V91" stroke="#bed7df" stroke-width="3" fill="none"/>
 <g stroke="#7199ad" stroke-width="1.4" fill="none"><path d="M240 32H643M240 24V40M643 24V40M268 92V270M260 92H276M260 270H276"/><path d="M245 92H533" stroke-dasharray="4 5"/></g>
 <g fill="#bdd8e6" font-size="17" font-family="system-ui,sans-serif" text-anchor="middle"><text x="441" y="23">≈ 60 blocks across</text><text x="341" y="178">≈ 40 blocks</text><text x="341" y="200">above floor</text></g>
@@ -334,7 +335,7 @@ footer a{flex:none}
 <use href="#flue" transform="translate(679 260) scale(.80)"/><use href="#flue" transform="translate(611 260) scale(1.04)"/>
 <rect x="559" y="208" width="168" height="62" rx="3" fill="#2b5366" stroke="#87a7b6" stroke-width="2"/>
 <path stroke="#6ad6bd" stroke-width="3" d="M721 220H814" stroke-dasharray="5 4"/><path d="M738 214L728 220L738 226" fill="none" stroke="#6ad6bd" stroke-width="3"/>
-<g font-family="system-ui,sans-serif" font-weight="600" font-size="19" fill="#edf6fb"><text x="35" y="37">Balcony</text><text x="35" y="59" font-weight="400" font-size="16">Load + dispatch</text>
+<g font-family="system-ui,sans-serif" font-weight="600" font-size="19" fill="#edf6fb"><text x="35" y="29">Balcony</text><text x="35" y="50" font-weight="400" font-size="16">Barrel + deposit</text>
 <text x="643" y="235" text-anchor="middle">Hub</text><text x="643" y="257" text-anchor="middle" font-size="16" font-weight="400">A → B → C → D</text>
 <text x="771" y="206" text-anchor="middle" fill="#89e7cf" font-size="16">Kelp farm</text></g>
 <g fill="none" stroke-width="4" stroke-linejoin="round">
@@ -357,10 +358,10 @@ footer a{flex:none}
 
 <h2>Two rooms, one loading station</h2>
 <div class="grid2">
-<div><h3>At the balcony</h3><p>Keep the chests slightly behind the viewing position on both sides. Suggested grouping puts loose items and boxes on the left, returns and empty boxes on the right. Place the mode lever and status light within reach. Reserve space behind the wall for the queue, both bays and one 200-tick release gate.</p></div>
+<div><h3>At the balcony</h3><p>Keep the viewing position clear. On the left, set a barrel for packed shulkers beside a reusable deposit box for loose items. On the right, provide a chest for products and a separate chest for player boxes and rejected items. Put the selector within reach. Hide the two box queues, reserve and shared cart bay behind the wall.</p></div>
 <div><h3>Under the floor</h3><p>Descend inside the wall, run two separate one-way tracks along the buried corridor and rise into the hub. Reserve space for the output stream and control wiring. Keep the farm connection local to the fuel loop. All involved chunks remain loaded.</p></div>
 </div>
-<div class="note"><p><b>Why one continuous route?</b> Both the chest and a placed box can feed the delivery cart directly. A loose-item stream would add collection and metering at the hub. Bulk shuttles would add a cart handoff. Revisit either only if the full-route test reveals a specific problem.</p></div>
+<div class="note"><p><b>Why one continuous route?</b> One placed shulker feeds the delivery cart regardless of how the job arrived. A loose-item stream would add collection and metering at the hub. Bulk shuttles would add a cart handoff. Revisit either only if the full-route test reveals a specific problem.</p></div>
 <h2 id="localplan">The four furnace arms</h2>
 <div class="split">
 <figure><div class="plate">
@@ -408,7 +409,7 @@ footer a{flex:none}
 </div>
 <h2 id="zones">Where the machinery goes</h2>
 <table><thead><tr><th>Zone</th><th>Connections and open work</th></tr></thead><tbody>
-<tr><td>Behind the balcony</td><td>Park the entire input fleet, meter both sources and merge before dispatch. Leave space for a cart with leftovers to bypass fresh loading.</td></tr>
+<tr><td>Behind the balcony</td><td>Park the input fleet. Select boxes before the one cart stop and keep empty-box returns clear of the rails. Let a cart with leftovers bypass fresh loading.</td></tr>
 <tr><td>Concealed corridor</td><td>Separate powered grades for loaded and returning carts. Carry the water line and simple run-permission signal alongside. Keep both tracks clear in normal operation.</td></tr>
 <tr><td>Smokestacks</td><td>Provide the approach to A and exit from D, fuel buffer and local fuel stop. No receiving inventory or second raw-material loader is planned here.</td></tr>
 <tr><td>Arm roots</td><td>Two output banks feed one buffer and one dropper per arm. Run all four into water without merging them through one hopper.</td></tr>
@@ -435,7 +436,7 @@ footer a{flex:none}
 <tr><td>L<sub>m</sub></td><td>20 rails</td><td>One local connection between arms. Only three remain. <span class="tag est">Estimate</span></td></tr>
 <tr><td>L<sub>u</sub></td><td>4 rails</td><td>Extra positions at each input U-turn. Exact on the proposed grid. <span class="tag est">Estimate</span></td></tr>
 <tr><td>L<sub>in</sub></td><td>120 rails</td><td>Loaded leg from the balcony gate to just before the first A hopper. <span class="tag est">Estimate</span></td></tr>
-<tr><td>L<sub>up</sub></td><td>120 rails</td><td>After the last D hopper, through the return, queue and chosen source bay, back to the gate. <span class="tag est">Estimate</span></td></tr>
+<tr><td>L<sub>up</sub></td><td>120 rails</td><td>After the last D hopper, through the return, queue and shared bay, back to the gate. <span class="tag est">Estimate</span></td></tr>
 <tr><td>T<sub>o</sub></td><td>Unmeasured</td><td>Extra time beyond nominal rolling and loading, excluding deliberate waiting for a departure slot. Allow 5 s in the planning example only.</td></tr>
 </tbody></table>
 <h3>Mechanics assumed for vanilla Java</h3>
@@ -470,8 +471,11 @@ All arms = M × F ÷ T<sub>s</sub> = <strong>9.6 items/s</strong><br>
 T<sub>d</sub> = Q ÷ 9.6 = <strong>10 s</strong><br>
 T<sub>load</sub> = Q ÷ H<sub>m</sub> = 96 ÷ 20 = 4.8 s<br>
 T<sub>swap</sub> ≤ T<sub>d</sub> − T<sub>load</sub> = <strong>5.2 s</strong> (104 game ticks)</div>
-<p>The 5.2 seconds covers any work that blocks the next load, including source changes, clearing the gate and positioning the next cart. If these steps overlap, count only the time the loader is unavailable. More carts cannot compensate for a slower loader.</p>
+<p>The 5.2 seconds includes clearing the cart, recovering the shell when a box empties, placing the next box and positioning the next cart. Time from the end of one loading window to the start of the next. Count overlapping work only once.</p>
 
+<h3 id="swap-budget">The box-change deadline</h3>
+<div class="eq">200 game ticks per departure − 96 collection ticks<br>= <strong>104 ticks for the entire changeover</strong></div>
+<p>A full box needs 18 loads but gives the same 104-tick swap window between carts 18 and 19. Test with two full boxes back to back. If <a href="#clearance">cart clearance or shell recovery</a> takes longer, delay the next cart and measure the missed time. Never bypass the piston interlock.</p>
 <h2 id="cycle">How many carts does the balcony need?</h2>
 <p>The balcony is roughly 60 blocks from the stack center and 40 above the floor. The rail route must get behind the wall and below the floor, then rise to the arms. The two offsets alone cannot tell us travel time.</p>
 <div class="note"><p><b>Planning allowance.</b> Use 120 positions each way as a first budget. That gives roughly 60 across the room and 60 for the concealed grade, approach and turns per leg. This is an estimate for sizing the queue. The ascent and descent can take different times.</p></div>
@@ -494,7 +498,7 @@ Estimated arrivals at A → 15, 25, 35, 45 s<br>
 Arrival gap = 10 s + change in trip time</div>
 <p>A constant 15-second trip shifts every arrival by 15 seconds. The gap stays at ten. A slower cart can open a gap at A even when dispatches are perfect. Test both light and full loads. The earliest first result in the example is around 4.8 + 15 + 10 = 29.8 seconds from starting the load, plus handling and output travel.</p>
 <h3>Replace the estimates with measurements</h3>
-<p>Time the loaded leg to A, passage through D and powered return to the next ready state. Include mandatory stops and reloading. Exclude intentional waiting in a queue or for the clock. Use the slower source bay and check repeatability. Six carts require ≤60 s, seven require ≤70 s. Leave margin for variation.</p>
+<p>Time the loaded leg to A, passage through D and powered return to the next ready state. Include mandatory stops and reloading. Exclude intentional waiting in a queue or for the clock. Measure both an ordinary reload and a box changeover. Six carts require ≤60 s, seven require ≤70 s. Leave margin for variation.</p>
 <p>With the same five-second allowance, seven carts give both outside legs about (70 − 4.8 − 5) × 8 − 172 = 309.6 nominal rail positions combined. Actual measured times decide. If the route runs late, check speed and stalls before adding carts.</p>
 
 <h2 id="kelp">Fuel and uneven loads</h2>
@@ -504,7 +508,7 @@ Arrival gap = 10 s + change in trip time</div>
 200 fuel rails ÷ 8 + 96 ÷ 20 ≈ 29.8 s for a nominal loaded cycle</div>
 <p>The farm must deliver an average of 1,728 finished blocks/h to sustain peak use. Keep a local buffer and prime a small reserve in each furnace. Under sustained work each consumes a block every 200 seconds. Actual refills must account for uneven use. A cold full box needs 18 smelts per furnace, within one kelp block each if the feed stays continuous. A cold 37-item run can consume 37 blocks because fuel keeps burning after work ends.</p>
 <h3>Last cart rule</h3>
-<p>For J compatible items with sufficient cart space, full carts = floor(J ÷ 96). Dispatch a final cart if the remainder is positive. Mixed item types can occupy all five slots early, so continue loading more carts until both sources are drained.</p>
+<p>Calculate per box. For J compatible items in one box, full carts = floor(J ÷ 96). Send any remainder in its own cart. Do not break a box to top up a cart. Mixed inputs can occupy all five slots sooner. Continue until both queues drain.</p>
 <table><thead><tr><th>Input</th><th>Dispatches</th><th>Totals in A / B / C / D</th></tr></thead><tbody>
 <tr><td>1</td><td>1 partial</td><td>1 / 0 / 0 / 0</td></tr>
 <tr><td>37</td><td>1 partial</td><td>24 / 13 / 0 / 0</td></tr>
@@ -513,14 +517,17 @@ Arrival gap = 10 s + change in trip time</div>
 <tr><td>97</td><td>1 full + 1 partial</td><td>25 / 24 / 24 / 24</td></tr>
 <tr><td>1,728</td><td>18 full</td><td>432 / 432 / 432 / 432</td></tr>
 </tbody></table>
-<p class="small">Expected with one material and clear hoppers. The earliest furnaces receive the extra items on every partial run.</p>
+<p class="small">Expected for one homogeneous box with clear hoppers. Each box starts at A. Two boxes of 37 give two partial runs, so neither peak throughput nor even fuel use is guaranteed for small jobs.</p>
+<h3>Storage and shell counts</h3>
+<p>One barrel holds 27 boxes, up to 46,656 compatible items or 81 minutes of full-rate work. A full box consumes 18 dispatch intervals, while a single partial box can turn over in just one. Ordinary hoppers can handle the box queues.</p>
+<p>Start with roughly 100 communal shells. Without recycling, each nonempty loose submission consumes one. With recycling, the count across reserve, display, queue, active box and return path stays constant unless a shell is lost or removed. A stockout can still occur while all shells are in use.</p>
 <h2 id="sources">Mechanics references</h2>
 <p class="small">Minecraft Wiki references for the assumptions above. Confirm behavior on the target vanilla Java release when testing.</p>
 <ul class="small">
 <li><a href="https://minecraft.wiki/w/Furnace">Furnace cycle</a> and <a href="https://minecraft.wiki/w/Smelting">fuel values and burn behavior</a>.</li>
-<li><a href="https://minecraft.wiki/w/Hopper">Hopper transfers</a>, <a href="https://minecraft.wiki/w/Minecart_with_Hopper">hopper minecart extraction</a>, <a href="https://minecraft.wiki/w/Minecart">minecart motion</a> <a href="https://minecraft.wiki/w/Activator_Rail">activator rails</a> and <a href="https://minecraft.wiki/w/Rails">rail slopes and clearance</a>.</li>
+<li><a href="https://minecraft.wiki/w/Hopper">Hopper transfers</a>, <a href="https://minecraft.wiki/w/Minecart_with_Hopper">hopper minecart extraction</a>, <a href="https://minecraft.wiki/w/Minecart">minecart motion</a>, <a href="https://minecraft.wiki/w/Activator_Rail">activator rails</a> and <a href="https://minecraft.wiki/w/Rails">rail slopes and clearance</a>.</li>
 <li><a href="https://minecraft.wiki/w/Redstone_Comparator">Comparator fullness</a>, <a href="https://minecraft.wiki/w/Dropper">droppers</a> and <a href="https://minecraft.wiki/w/Clock_circuit">clock periods</a>.</li>
-<li><a href="https://minecraft.wiki/w/Dispenser">Dispenser behavior</a>, <a href="https://minecraft.wiki/w/Shulker_Box">shulker box recovery</a> and <a href="https://minecraft.wiki/w/Soul_Sand">bubble lifts</a>.</li>
+<li><a href="https://minecraft.wiki/w/Dispenser">Dispenser behavior</a>, <a href="https://minecraft.wiki/w/Detector_Rail">detector rails</a>, <a href="https://minecraft.wiki/w/Shulker_Box">shulker box recovery</a> and <a href="https://minecraft.wiki/w/Soul_Sand">bubble lifts</a>.</li>
 </ul>
 </section>
 
@@ -531,14 +538,18 @@ Arrival gap = 10 s + change in trip time</div>
 <ol class="toc">
 <li><a href="#arm"><span>01</span>One furnace arm</a></li>
 <li><a href="#meter"><span>02</span>96-item loader</a></li>
+<li><a href="#clearance"><span>02A</span>Cart clearance and box change</a></li>
 <li><a href="#fleet"><span>03</span>Cart queue and dispatch</a></li>
-<li><a href="#boxes"><span>04</span>Loose items and shulker boxes</a></li>
-<li><a href="#corridor"><span>04A</span>Hidden tracks and hub entry</a></li>
+<li><a href="#boxes"><span>04</span>One shared box dispenser</a></li>
+<li><a href="#deposit"><span>04A</span>Loose-item deposit station</a></li>
+<li><a href="#returns"><span>04B</span>Player returns and recycling</a></li>
+<li><a href="#corridor"><span>04C</span>Hidden tracks and hub entry</a></li>
 <li><a href="#outlets"><span>05</span>Balcony and storage outputs</a></li>
 <li><a href="#lift"><span>05A</span>Water lift and collection</a></li>
 <li><a href="#fuel"><span>06</span>Kelp distribution</a></li>
 <li><a href="#control"><span>07</span>Startup, shutdown and faults</a></li>
 <li><a href="#interlock"><span>07A</span>Remote stop and restart</a></li>
+<li><a href="#later"><span>07B</span>Deferred input decisions</a></li>
 <li><a href="#trials"><span>08</span>Full-system trials</a></li>
 </ol>
 
@@ -566,20 +577,38 @@ Arrival gap = 10 s + change in trip time</div>
 <article class="block" id="meter">
 <div class="row"><span class="code">02 / Loading</span><span class="tag open">Untested</span></div>
 <h2>96-item loader</h2>
-<p>Park an empty cart under the selected balcony inventory. An activator rail controls suction. A timed window sets the full load and naturally lets a short batch leave.</p>
+<p>Park an empty cart under the one shared shulker on the balcony. An activator rail controls suction. A timed window sets the full load and naturally lets a short batch leave.</p>
 <h3>Proposed sequence</h3>
 <ol><li>Confirm the bay has a cart, a nonempty source and permission to load. Keep collection disabled during entry.</li>
 <li>Give the stationary cart 96 active game ticks, equal to 48 redstone ticks. Disable collection before moving or changing a box.</li>
-<li>Release a nonempty cart at the next allowed departure. If the source runs out, let the timer finish and send the partial load. If nothing loaded, hold the cart and check the source.</li></ol>
+<li>Release a nonempty cart on its slot. If the box runs dry early, finish the timer and send the partial load. If nothing loaded, hold the cart and inhibit the piston until the bay is cleared. A zero signal from the box alone never fires the breaker.</li></ol>
 <h3>Still to solve</h3>
-<p>Choose the physical stop, release and timer. A comparator can establish empty versus nonempty. Its fullness bands cannot distinguish exactly 96 items. Measure the actual pickup window including the arrival and release ticks.</p>
+<p>Choose the physical stop, release and timer. See the <a href="#clearance">box-change interlock</a>. A comparator can establish empty versus nonempty. Its fullness bands cannot distinguish exactly 96 items. Measure the actual pickup window including the arrival and release ticks.</p>
 <p class="check"><strong>Pass condition.</strong> Try 0, 1, 37, 95, 96, 97 and 1,728 identical items. No empty dispatch. A full cart leaves with 96 every time, with at most 104 game ticks of non-loading work on the shared station.</p>
+</article>
+
+<article class="block" id="clearance">
+<div class="row"><span class="code">02A / Cart clearance</span><span class="tag open">Untested</span></div>
+<h2>Clear the cart before breaking the box</h2>
+<p><b>Keep every hopper cart outside pickup range while the piston fires and until the shell is in a container.</b> This includes the outgoing cart and the next cart in line. Disabling suction adds protection. Physical separation is still required by this design.</p>
+<div class="note"><p><b>Break only when all are true</b></p>
+<ul><li>The shared box is confirmed present and empty.</li><li>No cart occupies the pickup area and entry is locked.</li><li>The selected shell return is ready and the catcher is clear.</li></ul></div>
+<h3>Proposed sequence</h3>
+<ol>
+<li><b>Admit one.</b> Mark the bay occupied before opening the entry gate. Hold the next cart upstream. Start from a known clear bay. Treat unknown occupancy as blocked.</li>
+<li><b>Clear the departing cart.</b> Disable suction after loading. Wait for a fresh pulse from an exit detector on a one-way section beyond all possible drop positions. Keep the occupied state until that pulse. Require the detector to reset before the next admission. Test the distance with an actual dropped shell and a stalled cart.</li>
+<li><b>Decide.</b> If items remain, leave the box in place and repeat. If the last load emptied it, keep the entry closed. An already empty player box skips cart admission entirely and uses the previously confirmed clear state.</li>
+<li><b>Recover.</b> Pulse the piston once. Catch the shell in an enclosed, isolated collector. If using a hopper below the rail, keep it locked while any cart is above it so it cannot drain the load. Confirm the shell entered the correct return buffer.</li>
+<li><b>Reset.</b> Confirm the piston has retracted and the site is clear. Release the source latch, place the next box, verify its state and only then admit a cart for a nonempty box.</li>
+</ol>
+<p>Confirm placement separately from fullness. Both air and an empty box read zero. A missed exit, blocked return, unconfirmed shell or stale detector signal must hold the station. A timeout can light a fault lamp but cannot count as clearance.</p>
+<p class="check"><strong>Pass condition.</strong> Stop a cart under a depleted box, then just short of the detector. The piston must stay idle in both cases. Block the catcher and check that entry stays closed. Finally verify the <a href="#swap-budget">104-tick budget</a> with full boxes and the exact shell count with 0, 1, 37 and 97 items.</p>
 </article>
 
 <article class="block" id="fleet">
 <div class="row"><span class="code">03 / Circulation</span><span class="tag open">Untested</span></div>
 <h2>Cart queue and dispatch</h2>
-<p>At the balcony, reuse the same holding positions in series. Reserve parking for all seven carts when the system is idle. Separate the queue from the two source bays. Merge the bays before a single common gate. Start the 200-game-tick clock on the first departure.</p>
+<p>At the balcony, reuse the same holding positions in series. Reserve parking for all seven carts when the system is idle. Hold the first waiting cart outside the shared bay’s pickup range. Both box sources use the same rail stop. Start the 200-game-tick clock on the first departure.</p>
 <div class="eq">0, 10, 20, 30, 40, 50, 60 s → carts 1 through 7<br>70 s → cart 1 again</div>
 <h3>Still to solve</h3>
 <p>Size the physical queue for the final fleet. Detect cart presence separately from contents. A returning cart with leftovers bypasses fresh loading and uses a normal departure slot for one retry. Hold and signal a fault if the retry fails. Never send a second cart to catch up after a missed slot.</p>
@@ -587,26 +616,49 @@ Arrival gap = 10 s + change in trip time</div>
 </article>
 
 <article class="block" id="boxes">
-<div class="row"><span class="code">04 / Sources</span><span class="tag open">Untested</span></div>
-<h2>Loose items and shulker boxes</h2>
-<p>Use two labeled chests on the balcony. One supplies the loose bay directly. The box chest feeds a dispenser that places a shulker above the second bay. Merge loaded carts onto the input loop. Raw materials never have to pass through a single shared hopper.</p>
-<h3>Proposed sequence</h3>
-<ol><li>Choose a ready bay and hold that choice for the entire load. If both are ready, alternate full dispatch opportunities. A single ready bay gets every opportunity.</li>
-<li>At the box bay, distinguish a placed empty box from a missing box. Wait for the cart to leave and interlock the next entry.</li>
-<li>Break the empty box with a piston, collect it on an isolated return path and confirm the loading space is clear before dispensing again.</li></ol>
-<h3>Still to solve</h3>
-<p>Lay out the two stops and source selector. Confirm empty boxes cannot enter an input cart. Test mixed smeltables that occupy all five slots before the timer expires. Keep incompatible items out of the system during normal use.</p>
-<p class="check"><strong>Pass condition.</strong> Run loose-only, box-only, both ready, an empty box followed by a full one, and a partial box. Recover one empty box per unloaded box. Every smeltable leaves the source, including the last few items.</p>
+<div class="row"><span class="code">04 / Input selection</span><span class="tag">Shared bay</span></div>
+<h2>One box at a time</h2>
+<p>Most jobs come through the packed-box barrel. For loose inputs, the player fills a communal box directly. Keep the queues separate until selection, then feed one placement dispenser above the cart stop.</p>
+<table><thead><tr><th>Source</th><th>Before selection</th><th>Once empty</th></tr></thead><tbody>
+<tr><td>Player</td><td>Barrel → box check → player queue</td><td>Actual shell to the balcony return chest</td></tr>
+<tr><td>Station</td><td>Deposit box → break on close → station queue</td><td>Shell back to the communal reserve</td></tr>
+</tbody></table>
+<h3>How to keep the source known</h3>
+<p>Keep the placement dispenser empty between jobs. When the bay is clear and the current shell has left, select one ready queue. Latch its source, pulse one metering dropper and lock both feeds. Confirm one box in the dispenser, then pulse it once. For verified unstackable boxes, a nine-slot dispenser reads signal 2 for one and 4 for two. Fullness alone cannot identify an item. Retain that source for every cart drawn from the box, through confirmed return of the actual shell.</p>
+<p>A dispenser chooses randomly among occupied slots. Never prefill this one. One-at-a-time admission also leaves room for a <a href="#later">future priority rule</a>. The display dispenser can stay stocked with empty shells.</p>
+<h3>Misfiled items</h3>
+<p>Most ordinary items will eject, so a contained catch could send them to the same chest as player shells while the cart gate is shut. A water bucket can instead place water. Use a box check upstream if accepting arbitrary mistakes. Send rejected items to the player return, never to the shell reserve. A candidate is the separation stage of <a href="https://storagecatalog.org/archives/FLS010-2-Wide-Hopperspeed-IsBox-3-Way-Box-Fill-Level-Sorter/">Storage Catalog FLS010</a>. Only its box check is needed. Keep partial boxes eligible.</p>
+<p class="check"><strong>Pass condition.</strong> Feed both queues together and verify one selected box per placement, at most one box in the dispenser, and no cart during placement or recovery. Test stray cobblestone and a water bucket at the upstream check. A blocked reject path must stop admission.</p>
+</article>
+
+<article class="block" id="deposit">
+<div class="row"><span class="code">04A / Loose items</span><span class="tag est">Reference found</span></div>
+<h2>Submit a deposit on close</h2>
+<p>The player opens a displayed shulker, deposits items and closes it. If it contains anything, break it intact into the station queue. Confirm capture before dispensing another empty from reserve. Closing an empty box leaves it in place. No hopper may extract the contents while the player fills it.</p>
+<h3>Reuse the existing mechanism</h3>
+<p>Use the base’s existing station if available. A matching reference is bipim’s <a href="https://storagecatalog.org/archives/PI003-Corner-Player-Input/">Corner Player Input, PI003</a>. Its Java 1.21 schematic includes a manual loose-item display with the required nonempty-on-close behavior. Only that part is relevant. The rest of the build uses a different chest system.</p>
+<p>The reference may require reopening a box filled during a pause. Let the local display feed a small queue independently of furnace operation. If that queue fills, hold the box and remember the pending submission. Recheck closed and nonempty before breaking when capacity returns.</p>
+<p class="check"><strong>Pass condition.</strong> Try an empty close, an item added then removed, 37 items, and a close while the downstream machine is paused. Each nonempty submission should reach the station queue once, intact, without reopening. Test opening the neighboring barrel and replacing an empty display for false triggers.</p>
+</article>
+
+<article class="block" id="returns">
+<div class="row"><span class="code">04B / Empty boxes</span><span class="tag open">Proposed</span></div>
+<h2>Return player boxes and recycle station boxes</h2>
+<p>Remember one bit of information for the active box. A player box returns to the shared collection chest, preserving that specific box. A station box refills the loose-input reserve. Separate buffers let the source latch reset after the shell has entered its correct lane. No color or name filters are required.</p>
+<p>This returns the actual shell to the balcony. There is no per-player delivery or access control. If the source is unknown after a reset, hold for recovery instead of silently absorbing a personal box into the communal pool.</p>
+<h3>Reserve size</h3>
+<p>Start with about 100 communal boxes. Two double chests provide 108 slots. With no recycling, 100 shells would cover 100 submissions regardless of batch size. Count stock across the feed, display, pending jobs, active bay and return path. Leave space in the return path. Each successful loose deposit borrows one shell and ultimately returns one. When stock runs out, let player boxes and existing jobs continue so shells can come back.</p>
+<p class="check"><strong>Pass condition.</strong> Alternate named player boxes with loose deposits. Include a previously empty player box, a 97-item job and a blocked player return. At drain, find each named box in the return chest, no shells in any cart, and the original communal count including the displayed box.</p>
 </article>
 
 <article class="block" id="corridor">
-<div class="row"><span class="code">04A / Transport</span><span class="tag open">Untested</span></div>
+<div class="row"><span class="code">04C / Transport</span><span class="tag open">Untested</span></div>
 <h2>Hidden tracks and hub entry</h2>
 <p>Give each direction a dedicated one-way line. Fold the powered grades into the wall or route them along the corridor. Cross below the floor and climb into the stacks. Give loaded carts a full-speed approach to A. After D, take the return track directly back to the balcony queue.</p>
 <h3>Keep the hub simple</h3>
 <p>There is no routine unloading, secondary loader or second dispatch clock at the stacks. Leave access to the bends and slope transitions. Add a local spacing gate only if tests show that the common route cannot keep arrivals evenly spaced.</p>
 <h3>Track trial</h3>
-<ol><li>Time full loads of 96 from both sources at the common gate and immediately before A. Repeat with 1 and 37 items, including a light cart following a full one.</li>
+<ol><li>Time 96-item loads from each box queue at the same gate and immediately before A. Repeat with 1 and 37 items, including a light cart following a full one.</li>
 <li>Time D exit to balcony return with an empty cart and one carrying leftovers. Check climb speed and ramp clearance.</li>
 <li>Mark one cart and measure its complete cycle. Use the <a href="#cycle">fleet calculation</a> to update the provisional seven-cart count.</li></ol>
 <p class="small">For a server performance check, compare tick time with the route idle and under sustained traffic in the same loaded area. The throughput model assumes 20 TPS and cannot predict server cost.</p>
@@ -648,11 +700,11 @@ Arrival gap = 10 s + change in trip time</div>
 <h2>Startup, shutdown and faults</h2>
 <p>Keep input dispatch, fuel service and output draining independent. A pause in new work must leave a safe path for carts returning and for items already cooking.</p>
 <table><thead><tr><th>State</th><th>Expected behavior</th></tr></thead><tbody>
-<tr><td>Idle</td><td>Park carts, disable collection and stop empty dropper clocks. Wait for a ready source.</td></tr>
+<tr><td>Idle</td><td>Park carts, disable collection and stop empty dropper clocks. Keep the loose deposit station available while its queue has space.</td></tr>
 <tr><td>Prime</td><td>Confirm fuel, a clear path, a selected destination and room for the next load.</td></tr>
 <tr><td>Run</td><td>Dispatch at the shared gate. Continue while either source has work and output is safe.</td></tr>
 <tr><td>Drain</td><td>Send the final partial cart. Let the last cart return, finish all smelts and clear outputs before parking.</td></tr>
-<tr><td>Hold</td><td>Stop new loading if blocked, out of fuel or missing a cart. Show the cause. Resume only after the route and cart count are reconciled.</td></tr>
+<tr><td>Hold</td><td>Stop loading on a blocked exit, uncertain bay state, missing cart or fuel shortage. Keep the entry locked and inhibit the breaker. Resume only after the route and cart count are reconciled.</td></tr>
 </tbody></table>
 <h3>Still to solve</h3>
 <p>Choose the actual sensors, fault latch and manual recovery control. Reserve enough buffer space for items already on carts, in hoppers and in furnaces. All required chunks are kept loaded by the base.</p>
@@ -668,14 +720,23 @@ Arrival gap = 10 s + change in trip time</div>
 <p class="check"><strong>Pass condition.</strong> Request a stop immediately after two successive launches with the destination nearly full. Recover every cart and item. Reopen the destination and resume without a burst of departures.</p>
 </article>
 
+<article class="block" id="later">
+<div class="row"><span class="code">07B / Later discussion</span><span class="tag est">Deferred</span></div>
+<h2>Two optional balcony controls</h2>
+<h3>Loose-job priority</h3>
+<p>Keep the two feeds separate. For the first test, alternate when both are ready. Revisit giving loose deposits the next available box slot ahead of a bulk backlog. Only choose after the current shell is recovered. Keep the placement dispenser empty until selection and pass exactly one box. No mid-box interruption. Decide how to prevent continuous loose jobs from starving the barrel.</p>
+<h3>Low-stock lamp</h3>
+<p>Read the upstream reserve with a comparator if we want early warning. A fully supplied display dispenser can stay full until the reserve is almost gone. A comparator on that dispenser alone is a last-stage warning. Choose a threshold once we know how many shells normally sit in transit.</p>
+</article>
+
 <article class="block" id="trials">
 <div class="row"><span class="code">08 / Acceptance</span><span class="tag open">No runs yet</span></div>
 <h2>Full-system trials</h2>
 <p>Use one known recipe first. Start with a clear system and record the Java version, route used, amount in, both output counts, empty boxes recovered, fuel used and time from first dispatch to final output.</p>
 <ul>
 <li>Test the <a href="#kelp">batch sizes</a> in the math section. Confirm every final partial load finishes without a button press.</li>
-<li>Run one box via each source and destination combination. Use 1,728 loose items as the equivalent loose load.</li>
-<li>Run adjacent boxes with no gap, then mixed valid inputs. Check every cart inventory and output buffer after drain.</li>
+<li>Run one full box from each source to each destination. Fill the loose display with 1,728 items. Check the shell destination separately from the product destination.</li>
+<li>Run two full boxes in sequence. Record the exit pulse, piston fire, shell recovery and next load start across departures 18 and 19. Check all cart inventories and buffers after drain.</li>
 <li>Measure steady output separately from startup and shutdown. The target over a settled 100-second window is 960 results. Compare several windows and check for growing queues.</li>
 </ul>
 <p class="check"><strong>Record each run.</strong> Add the setup, observation, result and next change to the <a href="#journal">journal</a>. Update the affected circuit and any dependent calculations in this same file.</p>
@@ -692,8 +753,8 @@ Arrival gap = 10 s + change in trip time</div>
 <tr><td>97 items</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>Full box</td><td></td><td></td><td></td><td></td></tr>
 </tbody></table>
-<p>Longest cart cycle _________________ &nbsp; Longest station changeover _________________</p>
-<p>Boxes recovered ___________________ &nbsp; Fuel used ___________________</p>
+<p>Longest cart cycle __________ &nbsp; Box swap __________ gt &nbsp; Entry stayed shut __________</p>
+<p>Player shells returned _______ &nbsp; Station shells accounted for _______ &nbsp; Fuel used _______</p>
 <p>Observations</p><p>&nbsp;</p><p>Next change</p><p>&nbsp;</p>
 </div>
 </article>
@@ -755,11 +816,27 @@ Arrival gap = 10 s + change in trip time</div>
 <div class="code">11 · Output proposal · 16 Dec 2026</div><h3>Share the product stream</h3>
 <p>Use all four droppers for both modes. A movable fork routes products up to the balcony or on to storage. This replaces the proposed long independent hopper lines. Test collection at the lift, the full-chest cutoff and the reserve for carts in transit before committing to it. <a href="#outlets">Output design</a></p>
 </article>
+<article id="j12">
+<div class="code">12 · Input design · 16 Dec 2026</div><h3>Merge boxes before loading carts</h3>
+<p>Replace the two cart bays with one. Players usually deposit packed boxes in the barrel. Loose materials go directly into a reusable shulker that submits on close. Keep a separate queue for each source. <a href="#deposit">PI003</a> documents the desired close behavior, though the original base design has not been identified.</p>
+</article>
+<article id="j13">
+<div class="code">13 · Cart handling · 16 Dec 2026</div><h3>Require a clear bay before breaking a box</h3>
+<p>The last cart must leave pickup range and the next cart must wait until the empty shell is captured. A comparator reading zero cannot establish clearance. Use a positive exit check and test the entire changeover against 104 game ticks. <a href="#clearance">Interlock and stall tests</a></p>
+</article>
+<article id="j14">
+<div class="code">14 · Returns · 16 Dec 2026</div><h3>Remember which queue supplied the active shell</h3>
+<p>Prefer giving players their original shells back. Recycle only station shells into a pool of about 100. Ordinary rejected items can share the player return chest. Because dispensers treat some items differently, a dedicated box check is the robust option. <a href="#returns">Return paths</a></p>
+</article>
+<article id="j15">
+<div class="code">15 · Deferred · 16 Dec 2026</div><h3>Keep priority and the reserve lamp optional</h3>
+<p>Keep the box placement dispenser empty until the selector releases a single box. That preserves a future priority decision at each box boundary. Revisit the loose-job policy and low-stock comparator later. <a href="#later">Open decisions</a></p>
+</article>
 <!-- Append dated decisions and test results here. Keep prior entries unchanged. -->
 </div>
 </section>
 </main>
-<footer><span>Super smelter · Java Edition · Draft 02</span><a href="#top" id="backtop">Back to top ↑</a></footer>
+<footer><span>Super smelter · Java Edition · Draft 03</span><a href="#top" id="backtop">Back to top ↑</a></footer>
 </div>
 <script>
 (()=>{
