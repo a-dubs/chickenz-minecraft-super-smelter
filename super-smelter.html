@@ -186,6 +186,16 @@ footer a{flex:none}
  #math .eq{padding:7px 13px;margin:9px 0;line-height:1.5}
  #math .note{padding:8px 12px;margin:9px 0}#math .calc td:first-child{font-size:9.5pt}
 }
+
+#meter #loader-trial{--foreground:#132e3b;--background:#fff;--muted-foreground:#49616e;--chart-1:#a15422;--chart-2:#006b61;--font-sans:var(--display);margin-top:18px}
+#meter #loader-trial figcaption{margin:0;text-align:center}
+.benchgrid{display:grid;grid-template-columns:minmax(255px,.78fr) minmax(290px,1.22fr);gap:24px;align-items:start}
+.benchgrid svg{display:block;width:100%;max-width:395px;margin:auto}
+#meter .dl{display:inline-block;font-weight:650;margin-top:8px}
+.benchgrid h3:first-child{margin-top:0}
+#timings td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:755px){.benchgrid{grid-template-columns:minmax(0,1fr)}}
+@media print{.benchgrid{grid-template-columns:43% 1fr;gap:12px}#meter #loader-trial{grid-template-columns:1fr 1fr;gap:8px}#meter #loader-trial svg{max-width:300px}#meter .dl{display:none}.benchgrid svg{max-height:112mm}#wiring,#meter,#timings{break-inside:avoid}#loader-trial figcaption{font-size:9pt}}
 </style>
 </head>
 <body id="top">
@@ -197,7 +207,7 @@ footer a{flex:none}
 <path fill="#102e40" d="M11 11h18v5H11zm0 12h3v-3h12v3h3v8H11z"/>
 <path fill="#ff9447" d="M14 25h3v2h2v-5h3v3h2v-2h2v7H14z"/><path fill="#ffe2a0" d="M18 27h5v3h-5z"/>
 </svg><span>Super smelter<small>Design &amp; build journal</small></span></a>
-<div class="stamp">Draft 05 &nbsp;·&nbsp; <time datetime="2026-12-16">16 Dec 2026</time></div>
+<div class="stamp">Draft 06 &nbsp;·&nbsp; <time datetime="2026-12-16">16 Dec 2026</time></div>
 </div></div></header>
 <nav aria-label="Document sections"><div class="wrap"><div class="tabs">
 <a href="#plan" aria-current="page">Plan</a><a href="#layout">Layout</a><a href="#math">Math</a><a href="#circuits">Circuits</a><a href="#journal">Journal</a>
@@ -271,8 +281,8 @@ footer a{flex:none}
 <div><dt>Peak output</dt><dd>34,560 items/h</dd></div>
 <div><dt>Fuel</dt><dd>Farm-fed kelp blocks</dd></div>
 </dl>
-<div class="next"><div class="eyebrow">Next prototype · Untested</div>
-<a href="#meter">Meter one cart from a shulker →</a><br>Start with 97 sand. Look for 96 in the cart and one left in the box.</div>
+<div class="next"><div class="eyebrow">Creative bench · Java 1.21.11</div>
+<a href="#meter">Try the slope loader →</a><br>Start with 97 sand. Look for 96 in the cart and one left in the box.</div>
 </div>
 <figure>
 <div class="plate">
@@ -296,7 +306,7 @@ footer a{flex:none}
 <tr><td><span class="tag est">Estimate</span></td><td>Use the printed value in the math. Replace it with a measured value once the real route or circuit exists.</td></tr>
 <tr><td><span class="tag open">Untested</span></td><td>The behavior we want from a circuit. A successful in-game test earns a dated entry with the result and game version.</td></tr>
 </tbody></table>
-<p class="small">The first four sections describe the current build. The <a href="#journal">journal</a> records why the design changed. In-game testing has yet to begin.</p>
+<p class="small">The first four sections describe the current build. The <a href="#journal">journal</a> records why the design changed. The isolated loader passed 35 vanilla GameTest runs. The complete smelter awaits testing.</p>
 </section>
 
 <section class="sheet" id="layout" aria-labelledby="lt">
@@ -475,7 +485,7 @@ T<sub>swap</sub> ≤ T<sub>d</sub> − T<sub>load</sub> = <strong>5.2 s</strong>
 
 <h3 id="swap-budget">The box-change deadline</h3>
 <div class="eq">200 game ticks per departure − 96 collection ticks<br>= <strong>104 ticks for the entire changeover</strong></div>
-<p>One full box gives 17 ordinary transitions, then one changeover to the next box. Two boxes of 96 items each reproduce that changeover immediately. Measure both the pickup gap and the departure spacing. If <a href="#clearance">clearance or shell recovery</a> runs late, delay the next load and record the overrun. Never bypass the interlock.</p>
+<p>The <a href="#timings">slope bench</a> used 32 ticks from cutoff to exit detection and 29 from a fresh start to the first pickup. That leaves <strong>43 ticks</strong> for clearance logic and a box swap before the next start. This budget depends on the detector position. Delay the next load if <a href="#clearance">recovery</a> runs late.</p>
 <h2 id="cycle">How many carts does the balcony need?</h2>
 <p>The balcony is roughly 60 blocks from the stack center and 40 above the floor. The rail route must get behind the wall and below the floor, then rise to the arms. The two offsets alone cannot tell us travel time.</p>
 <div class="note"><p><b>Planning allowance.</b> Use 120 positions each way as a first budget. That gives roughly 60 across the room and 60 for the concealed grade, approach and turns per leg. This is an estimate for sizing the queue. The ascent and descent can take different times.</p></div>
@@ -522,7 +532,7 @@ Arrival gap = 10 s + change in trip time</div>
 <p>One barrel holds 27 boxes, up to 46,656 compatible items or 81 minutes of full-rate work. A full box consumes 18 dispatch intervals, while a single partial box can turn over in just one. Ordinary hoppers can handle the box queues.</p>
 <p>Start with roughly 100 communal shells. Without recycling, each nonempty loose submission consumes one. With recycling, the count across reserve, display, queue, active box and return path stays constant unless a shell is lost or removed. A stockout can still occur while all shells are in use.</p>
 <h2 id="sources">Mechanics references</h2>
-<p class="small">Minecraft Wiki references for the assumptions above. Confirm behavior on the target vanilla Java release when testing.</p>
+<p class="small">Minecraft Wiki references for the assumptions above. Creative target and loader tests use Java 1.21.11 with standard minecart physics.</p>
 <ul class="small">
 <li><a href="https://minecraft.wiki/w/Furnace">Furnace cycle</a> and <a href="https://minecraft.wiki/w/Smelting">fuel values and burn behavior</a>.</li>
 <li><a href="https://minecraft.wiki/w/Hopper">Hopper transfers</a>, <a href="https://minecraft.wiki/w/Minecart_with_Hopper">hopper minecart extraction</a>, <a href="https://minecraft.wiki/w/Minecart">minecart motion</a>, <a href="https://minecraft.wiki/w/Activator_Rail">activator rails</a> and <a href="https://minecraft.wiki/w/Rails">rail slopes and clearance</a>.</li>
@@ -534,10 +544,12 @@ Arrival gap = 10 s + change in trip time</div>
 <section class="sheet" id="circuits" aria-labelledby="ct">
 <div class="kicker">Redstone · Build order</div>
 <h1 id="ct">Circuit notebook</h1>
-<p class="lead">Start at <a href="#meter">02, the 96-item loader</a>. Test pickup, launch and box changes separately. One furnace arm and the cart recycler can each be tested on a short track before the tunnel exists.</p>
+<p class="lead">Start at <a href="#meter">02, the 96-item loader</a>. Reproduce the tested slope in Creative, then add automatic box changes. One furnace arm and the cart recycler can each be tested on a short track before the tunnel exists.</p>
 <ol class="toc">
 <li><a href="#arm"><span>01</span>One furnace arm</a></li>
 <li><a href="#meter"><span>02</span>96-item loader</a></li>
+<li><a href="#wiring"><span>02.1</span>Block placement and wiring</a></li>
+<li><a href="#timings"><span>02.2</span>Timing and fault tests</a></li>
 <li><a href="#clearance"><span>02A</span>Cart clearance and box change</a></li>
 <li><a href="#fleet"><span>03</span>Cart recycling and dispatch</a></li>
 <li><a href="#boxes"><span>04</span>Shulker filter and shared dispenser</a></li>
@@ -575,17 +587,114 @@ Arrival gap = 10 s + change in trip time</div>
 </article>
 
 <article class="block" id="meter">
-<div class="row"><span class="code">02 / Loading</span><span class="tag est">Next prototype</span></div>
-<h2>96-item loader</h2>
-<p>Use the cart as the counter. With room for the items and a continuous supply of sand, a <a href="https://minecraft.wiki/w/Minecart_with_Hopper">hopper cart</a> pulls one item each game tick. A <a href="https://minecraft.wiki/w/Redstone_Comparator">comparator</a> reads strength 5 for 92 through 114 ordinary 64-stack items in a five-slot cart. It cannot tell 95, 96 and 97 apart.</p>
-<div class="note"><p><b>First Creative test · 97 sand.</b> Leave the box breaker disconnected. Park one empty cart on a powered <a href="https://minecraft.wiki/w/Activator_Rail">activator rail</a> directly under a shulker. Confirm it takes nothing. Unpower the rail for 96 game ticks, then restore power. Leave the cart there. Expect 64 + 32 in the cart and one in the box. Starting with exactly 96 would hide a late cutoff.</p></div>
-<h3>Make a test timer</h3>
-<p>On <a href="https://feedback.minecraft.net/hc/en-us/articles/27547857163917-Minecraft-Java-Edition-1-21-Tricky-Trials">Java 1.21+</a>, start with a lit copper bulb. Read it with a comparator to power the activator rail. Split one short button pulse into two isolated paths to the bulb. Give the second path 12 extra <a href="https://minecraft.wiki/w/Redstone_Repeater">repeaters at maximum delay</a>. Match all other delays. The first pulse turns the bulb off and the second turns it back on 12 × 8 = 96 game ticks later. Allow both pulses to finish before retriggering.</p>
-<h3>Add one moving part at a time</h3>
-<ol><li>Dispense an empty cart onto the powered activator rail. Wait before starting the timer. Check for premature pickup and accidental second dispenses when the rail toggles.</li>
-<li>Test a separate release onto the powered departure track. An activator rail controls pickup and provides no launch force. Check the payload again beyond the bay. The stop and release geometry is still open.</li>
-<li>Try 193 sand in one box. Expect 96, 96 and 1 on successive departures. A short load can wait out the same window. An empty box skips cart admission. If a cart fails to load, hold for recovery.</li></ol>
-<p class="check"><strong>Pass condition.</strong> Repeat the 97-item check ten times with an empty cart and fresh supply. Then test 0, 1, 37, 95, 96, 193 and 1,728. Inspect each cart before distribution. No empty departures, extra pickups or lost final items.</p>
+<div class="row"><span class="code">02 / Slope loader</span><span class="tag">35 runs passed</span></div>
+<h2>Meter 96 items, then release the cart</h2>
+<p>One stone button dispenses a hopper cart sideways onto a slope. A solid stop holds it still. The <a href="https://minecraft.wiki/w/Activator_Rail">activator rail</a> starts powered, switches off for 96 game ticks and switches back on before the piston opens. Gravity takes the cart onto the powered track.</p>
+<a class="dl" download="slope-loader-96.litematic" href="data:application/octet-stream;base64,H4sICNDeImsC/3Nsb3BlLWxvYWRlci05Ni5saXRlbWF0aWMAxVfNbttGEB5ZsiVLdmI7aar+oczdFawiTeFemsaOgQB1I1RG0B4KeUWOpIVXXGJ3GVk5CWiRk1+iRR4gp55zyrGP0NfotbMUZdKU5NiOmy5gUjszO/PNzw7HZYA8FJ+i0lz6ALCUh3IzbCeEXB5u73MfXcU6ZpcZdsra+LYMpX00zCNqGVYf+a6QmvvdJn+Oecgd0+kNeg/pXaD3c3qvQAmWvgtNTypYbYYBKqfZR2FQlaCyi9pVPDBW+4t67ct6rV53dhQyw5+h00bf7dWc7a8dzXzP4b4ThCoQxJDHmw72AzN0ejKwKl2mjBXwuA7Q16hqzhMfHW0kPduhobcTKNS65uwIZMppK3aEjmJcaLLTkYo2GGqslaDwA+sj3GwKGaAjJPNI//b9EpSasmMGTCGsf88N9lkwbG0R4NpWeysPlR+xS27syNA3NogFqBzwPkbOoEeEP0b3f/miACuWui893uEJmY4fSMPEQyHdI03HexPKUylCQgP5wwqsNRQ+4zh43GddtIkBu8pQHJvWZSgfoDbjuFGmGpQbG9o4MxBnBuLM2KOFczO3DOsRoqYhHxpMoDFYJs7nkyCt9id18g3jCibkDxOyIG9brvRdhQZnCbhD5k8LfJbW0O2ZVlex4bRYNRFT6EXZbrUt4lOJjxKJIQohB9NKUiJSMb87A++dRCQ2EpUUBbyhqEqU4ahJtsNchMWOkJKKuxjIARIqIjChkW4BsemuwKKWdB1gVjBOnRhwhVntyLSBguYe6Yp1FHwSpp0vVbIrDDAlGKGA3FZibyNtL7DlqTKmFj0UbAi5+jleRFZoa6N9yk6M3EqMnN7JjJVlo3i3e6EQXRzyvfMCH4VpPuZPEiuBFFz30GtR40G6RTNLjrnUppiRqmX7SAZQZWBRCkkeJkgWdY8FCDeYdtH3CFNrHMVTyAWjwhSiO2lEkcRlTS3bqnmLlVQBelT17hU8mmkmG98bqSxeVf1/Hpss6NupViX7AVM24dmr2ZceQnHMx2yg38fNH/Pimx+z3uXm37v6zX8Xp+LdpdpZ6tYO2DFVgRuNBNSiRTtjc8qlvOAmexuupz2OPZofpWvqaG+xcn25uFiBXc5erObtBT039x+kegC35lo9ZF42kJpmTzP3a1AwQ+oFS9pw92g405UxqzW2kFGe1VbCY0OtfbrJzhpVqJPYQe2Mwlkl+WnKzWgCbuleKI5skcvjOYAWwgBogCs98g23HDu30Z7GT4FpWr4EC9yb+b2O58JCPBfmJnPjMiw+pvl3rBLG52e2yTkKFvKw8iQ0QWiavOszQaSbsZpUQlMuZvTkYz25s0BoWm2Mv6rR0HpASZt4PWHsiZB7CWMFKsl8a8fu3UjR2m93f62+IES07p641TfrJxEdFuivUXq4NgKnCqmVe2D/j6qPDumZG8HUqi7R49AesSLpg/YRHam+iQjFM+yXv2//pX+CTfv7z736ifNPzNiwQH7+6uXrXLCZPmDtwMd7D16RwoXX9LtyFoi1nhttWsFXM2DaI/wWzF6HTqwgtfJW39/wfldxBP/n+hdorukyQA8AAA==">Download the empty Litematica bench · 18 × 12 footprint · 4 high ↓</a>
+<div id="loader-trial">
+<style>
+#loader-trial{--ink:var(--foreground);--soft:var(--muted-foreground);--base:var(--background);--line:color-mix(in srgb,var(--ink) 29%,var(--base));--wash:color-mix(in srgb,var(--ink) 7%,var(--base));--a:var(--chart-2);--b:var(--chart-1);--fillA:color-mix(in srgb,var(--a) 15%,var(--base));--fillB:color-mix(in srgb,var(--b) 14%,var(--base));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));align-items:start;gap:16px;font:14px/1.35 var(--font-sans,system-ui);color:var(--ink);container-type:inline-size}
+#loader-trial figure{margin:0;min-width:0;width:100%}
+#loader-trial figcaption{font-size:14px;font-weight:600;line-height:1.4;margin:0;color:var(--ink)}
+#loader-trial svg{display:block;width:100%;height:auto;max-width:390px;margin:auto;font-size:14px;fill:var(--ink);font-variant-numeric:tabular-nums}
+#loader-trial .smalltext{font-size:13px;fill:var(--soft)}
+#loader-trial .outline{stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+#loader-trial .nums{font-weight:600;text-anchor:middle}
+</style>
+<figure>
+<figcaption>Eastbound track · Gate closed</figcaption>
+<svg role="img" aria-label="Side section. A shulker sits two blocks above the sloped activator rail, with one air block between them. The gate block is above the first flat powered rail." viewBox="0 0 340 247">
+<defs>
+<pattern id="ribs" width="12" height="7" patternUnits="userSpaceOnUse"><path d="M3 0V7" stroke="var(--ink)" stroke-width="2"/></pattern>
+<pattern id="gatehat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="var(--b)" stroke-width="1.4"/></pattern>
+</defs>
+<g fill="var(--wash)" stroke="var(--line)"><path d="M40 138H100V198H40Z M40 198H340V221H40Z M100 198V221M160 198V221M220 198V221M280 198V221"/></g>
+<g class="outline" stroke="var(--a)" fill="var(--fillA)">
+<path d="M100 18H160V78H100Z"/><path fill="var(--a)" d="M100 18H160V42H145V50H115V42H100Z"/><path d="M117 35H143V46H117Z"/><path d="M117 62H143" stroke-width="3"/>
+</g>
+<g stroke="var(--line)" fill="none" stroke-dasharray="4 3"><path d="M100 78V138H160V78 M100 138V198 M160 138V198"/></g>
+<g stroke="var(--ink)" stroke-width="1.3" fill="url(#ribs)"><rect x="40" y="131" width="60" height="7"/><rect x="160" y="191" width="180" height="7"/></g>
+<g transform="translate(100 138) rotate(45)"><rect width="85" height="7" y="-7" fill="var(--fillA)" stroke="var(--a)" stroke-width="2"/><path d="M6 -8V1M18 -8V1M30 -8V1M42 -8V1M54 -8V1M66 -8V1M78 -8V1" stroke="var(--a)" stroke-width="3"/></g>
+<g class="outline" stroke="var(--ink)" fill="var(--base)">
+<circle cx="114" cy="159" r="5"/><circle cx="146" cy="159" r="5"/>
+<path d="M108 124H152V132L138 140V146H122V140L108 132Z" fill="var(--wash)"/><path d="M108 130H152"/>
+<path d="M101 136H159L154 155H106Z" fill="var(--base)"/><path d="M107 142H153M108 148H152" stroke="var(--line)"/></g>
+<path d="M160 78H220V138H160Z" fill="var(--fillB)" stroke="var(--b)" stroke-width="1.7"/>
+<path d="M160 78H220V138H160Z" fill="url(#gatehat)"/>
+<g class="outline" stroke="var(--ink)" fill="none"><path d="M169 47H183M228 104H239M92 108H76M142 179L128 211H83M243 173H318L311 167M318 173L311 179"/></g>
+<text x="189" y="44">Shulker box</text><text class="smalltext" x="189" y="61">Y + 2</text>
+<text x="69" y="104" text-anchor="end">Air gap</text><text class="smalltext" x="69" y="121" text-anchor="end">Y + 1</text>
+<text x="244" y="100">Stop block</text><text class="smalltext" x="244" y="117">Y + 1</text>
+<text x="16" y="236">Activator rail</text><text x="235" y="236">Powered rails</text>
+</svg>
+</figure>
+<figure>
+<figcaption>Cart load by piston release timing</figcaption>
+<svg viewBox="0 0 340 247" role="img" aria-label="With the gate released zero to five game ticks before cutoff the cart held 96 items. At six ticks early it held 95. At seven, eight and ten ticks early it held 94, 93 and 91 items respectively.">
+<text x="10" y="27" class="smalltext">Items in the cart</text>
+<g fill="none" stroke="var(--line)"><path d="M35 51H321M35 78H321M35 105H321M35 132H321M35 159H321M35 186H321"/></g>
+<g text-anchor="end" class="smalltext"><text x="26" y="55">96</text><text x="26" y="82">95</text><text x="26" y="109">94</text><text x="26" y="136">93</text><text x="26" y="163">92</text><text x="26" y="190">91</text></g>
+<path d="M43 51H178" fill="none" stroke="var(--a)" stroke-width="2.8"/>
+<path d="M178 51L313 186" fill="none" stroke="var(--b)" stroke-width="2.8"/>
+<g fill="var(--a)"><circle cx="43" cy="51" r="4"/><circle cx="70" cy="51" r="4"/><circle cx="97" cy="51" r="4"/><circle cx="124" cy="51" r="4"/><circle cx="151" cy="51" r="4"/><circle cx="178" cy="51" r="4"/></g>
+<g fill="var(--b)"><rect x="201" y="74" width="8" height="8"/><rect x="228" y="101" width="8" height="8"/><rect x="255" y="128" width="8" height="8"/><rect x="309" y="182" width="8" height="8"/></g>
+<text x="189" y="46">96</text><text x="217" y="75">95</text><text x="272" y="179">91</text>
+<g class="smalltext" text-anchor="middle"><text x="43" y="207">0</text><text x="97" y="207">2</text><text x="151" y="207">4</text><text x="205" y="207">6</text><text x="259" y="207">8</text><text x="313" y="207">10</text></g>
+<text x="178" y="236" text-anchor="middle">Game ticks before pickup stops</text>
+</svg>
+</figure>
+</div>
+<h3>First five minutes in Creative</h3>
+<ol>
+<li>Place the bench on clear ground in Java 1.21.11. The button is at the northwest corner. Use the default orientation for the <a href="#wiring">placement notes</a>. Leave the exit brakes unpowered.</li>
+<li>Check that the bulb is lit, the activator rail is powered and the stop sits over the first flat rail. If the bulb is dark, pulse it once with a temporary button, then remove that button. Do this before adding carts.</li>
+<li>Load <b>one empty hopper minecart</b> into the dispenser and <b>97 sand</b> into the purple box. Press the stone button once. Keep clear of the track. The cart should stop on the brakes beyond the detector.</li>
+<li>Open the cart. Expect <b>64 + 32</b> inside it and <b>one</b> left in the box. The extra item catches a late cutoff. Empty and remove the caught cart before trying again. Keep dropped items away from the slope.</li>
+<li>Repeat with 193 sand and three carts. Clear the brake track between presses. Expect 96, 96, 1. Confirm the box is empty, then stop.</li>
+</ol>
+<p class="check"><strong>Bench only.</strong> The button can launch an empty cart or retrigger a cycle. There is no automatic box breaker, cart recycler, clock or safety interlock in this schematic. Keep it disconnected from the furnace room.</p>
+</article>
+
+<article class="block" id="wiring">
+<div class="row"><span class="code">02.1 / Placement</span><span class="tag">Java 1.21.11</span></div>
+<h2>Build the bench by hand</h2>
+<p>Use the sloped activator rail as (0, 0, 0). X grows east along the exit and Z grows south. Put solid supports at Y − 1 below the occupied cells in the plan. The colors mark the signal paths. A redstone block under the third powered rail supplies the launch track.</p>
+<div class="benchgrid">
+<figure><svg viewBox="0 0 340 545" role="img" aria-label="Top view of the circuit at rail height. North is up. The U-shaped delay runs south for seven repeaters and north for five. Arrows indicate signal direction."><text x="20" y="20" text-anchor="middle" font-size="12" fill="#183a49" font-weight="600">X</text><text x="56" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">-4</text><text x="94" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">-3</text><text x="132" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">-2</text><text x="170" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">-1</text><text x="208" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">0</text><text x="246" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">1</text><text x="284" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">2</text><text x="322" y="20" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">3</text><text x="16" y="51" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">-1</text><rect x="38" y="28" width="36" height="36" fill="#dbf4dc" stroke="#195634" stroke-width=".65" rx="3"/><text x="56" y="51" text-anchor="middle" font-size="15" fill="#195634" font-weight="600">GO</text><rect x="76" y="28" width="36" height="36" fill="#dbf4dc" stroke="#195634" stroke-width=".65" rx="3"/><text x="94" y="53" text-anchor="middle" font-size="23" fill="#195634" font-weight="600">•</text><rect x="114" y="28" width="36" height="36" fill="#dbf4dc" stroke="#195634" stroke-width=".65" rx="3"/><text x="132" y="53" text-anchor="middle" font-size="23" fill="#195634" font-weight="600">•</text><rect x="152" y="28" width="36" height="36" fill="#dbf4dc" stroke="#195634" stroke-width=".65" rx="3"/><text x="170" y="51" text-anchor="middle" font-size="15" fill="#195634" font-weight="600">→1</text><rect x="190" y="28" width="36" height="36" fill="#dbf4dc" stroke="#195634" stroke-width=".65" rx="3"/><text x="208" y="51" text-anchor="middle" font-size="15" fill="#195634" font-weight="600">D↓</text><rect x="228" y="28" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="28" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="28" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="89" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">0</text><rect x="38" y="66" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="56" y="89" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">↓4</text><rect x="76" y="66" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="66" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="152" y="66" width="36" height="36" fill="#e5ecf3" stroke="#23495f" stroke-width=".65" rx="3"/><text x="170" y="89" text-anchor="middle" font-size="15" fill="#23495f" font-weight="600">S</text><rect x="190" y="66" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="208" y="89" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">A</text><rect x="228" y="66" width="36" height="36" fill="#e5ecf3" stroke="#23495f" stroke-width=".65" rx="3"/><text x="246" y="89" text-anchor="middle" font-size="15" fill="#23495f" font-weight="600">P</text><rect x="266" y="66" width="36" height="36" fill="#e5ecf3" stroke="#23495f" stroke-width=".65" rx="3"/><text x="284" y="89" text-anchor="middle" font-size="15" fill="#23495f" font-weight="600">P</text><rect x="304" y="66" width="36" height="36" fill="#f5e7e7" stroke="#88241f" stroke-width=".65" rx="3"/><text x="322" y="89" text-anchor="middle" font-size="15" fill="#88241f" font-weight="600">P</text><text x="16" y="127" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">1</text><rect x="38" y="104" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="56" y="127" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">↓4</text><rect x="76" y="104" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="104" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="152" y="104" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="104" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="208" y="127" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">C↑</text><rect x="228" y="104" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="104" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="104" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="165" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">2</text><rect x="38" y="142" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="56" y="167" text-anchor="middle" font-size="23" fill="#005b5c" font-weight="600">•</text><rect x="76" y="142" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="94" y="165" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">→4</text><rect x="114" y="142" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="132" y="167" text-anchor="middle" font-size="23" fill="#005b5c" font-weight="600">•</text><rect x="152" y="142" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="170" y="165" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">→1</text><rect x="190" y="142" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="208" y="165" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">B</text><rect x="228" y="142" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="142" width="36" height="36" fill="#fff3bf" stroke="#785211" stroke-width=".65" rx="3"/><text x="284" y="165" text-anchor="middle" font-size="15" fill="#785211" font-weight="600">T</text><rect x="304" y="142" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="203" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">3</text><rect x="38" y="180" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="180" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="180" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="203" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↓4</text><rect x="152" y="180" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="180" width="36" height="36" fill="#d9f1f0" stroke="#005b5c" stroke-width=".65" rx="3"/><text x="208" y="203" text-anchor="middle" font-size="15" fill="#005b5c" font-weight="600">↑1</text><rect x="228" y="180" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="180" width="36" height="36" fill="#fff3bf" stroke="#785211" stroke-width=".65" rx="3"/><text x="284" y="203" text-anchor="middle" font-size="15" fill="#785211" font-weight="600">↑4</text><rect x="304" y="180" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="241" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">4</text><rect x="38" y="218" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="218" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="218" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="241" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↓4</text><rect x="152" y="218" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="218" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="208" y="243" text-anchor="middle" font-size="23" fill="#8c410b" font-weight="600">•</text><rect x="228" y="218" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="246" y="243" text-anchor="middle" font-size="23" fill="#8c410b" font-weight="600">•</text><rect x="266" y="218" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="284" y="243" text-anchor="middle" font-size="23" fill="#8c410b" font-weight="600">•</text><rect x="304" y="218" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="279" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">5</text><rect x="38" y="256" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="256" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="256" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="279" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↓4</text><rect x="152" y="256" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="256" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="208" y="279" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↑4</text><rect x="228" y="256" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="256" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="256" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="317" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">6</text><rect x="38" y="294" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="294" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="294" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="317" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↓4</text><rect x="152" y="294" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="294" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="208" y="317" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↑4</text><rect x="228" y="294" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="294" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="294" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="355" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">7</text><rect x="38" y="332" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="332" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="332" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="355" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↓4</text><rect x="152" y="332" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="332" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="208" y="355" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↑4</text><rect x="228" y="332" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="332" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="332" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="393" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">8</text><rect x="38" y="370" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="370" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="370" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="393" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↓4</text><rect x="152" y="370" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="370" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="208" y="393" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↑4</text><rect x="228" y="370" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="370" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="370" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="431" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">9</text><rect x="38" y="408" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="408" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="408" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="431" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↓4</text><rect x="152" y="408" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="190" y="408" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="208" y="431" text-anchor="middle" font-size="15" fill="#8c410b" font-weight="600">↑4</text><rect x="228" y="408" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="408" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="408" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="16" y="469" text-anchor="middle" font-size="14" fill="#183a49" font-weight="600">10</text><rect x="38" y="446" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="76" y="446" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="114" y="446" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="132" y="471" text-anchor="middle" font-size="23" fill="#8c410b" font-weight="600">•</text><rect x="152" y="446" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="170" y="471" text-anchor="middle" font-size="23" fill="#8c410b" font-weight="600">•</text><rect x="190" y="446" width="36" height="36" fill="#ffead1" stroke="#8c410b" stroke-width=".65" rx="3"/><text x="208" y="471" text-anchor="middle" font-size="23" fill="#8c410b" font-weight="600">•</text><rect x="228" y="446" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="266" y="446" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><rect x="304" y="446" width="36" height="36" fill="#f7f9f9" stroke="#e7edee"/><text x="17" y="501" text-anchor="middle" font-size="12" fill="#183a49" font-weight="600">Z</text><text x="188" y="504" text-anchor="middle" font-size="13" fill="#183a49" font-weight="600">NORTH ↑    ·    EAST →</text><text x="188" y="528" text-anchor="middle" font-size="13" fill="#49616e" font-weight="500">Y = 0    /    One square per block</text></svg><figcaption>Dots are dust. Arrows show the output direction. Repeater numbers are redstone ticks. The top view stops at X +3.</figcaption></figure>
+<div>
+<h3>Track and stop</h3>
+<p><b>S</b> supports a plain rail at (−1, 1, 0). <b>A</b> slopes down east to <b>P</b>. Place the shulker at (0, 2, 0) with air at (0, 1, 0). <b>D</b> faces south across the track. A side feed centers the cart on the slope.</p>
+<p>With the torch absent, place a sticky piston at (1, 1, 2) facing north. Put polished andesite against its face at (1, 1, 1). Add an upright torch on <b>T</b>, a solid block. The piston extends the stop to (1, 1, 0) above the first flat rail. It never enters the track.</p>
+<h3>Timing</h3>
+<p>Use a stone button at <b>GO</b>. The green branch fires the dispenser. Three cyan repeaters at maximum delay let that pulse finish. At (−2, 0, 2) split the signal between the direct path into the lit bulb <b>B</b> and the orange U. Use a one-tick repeater at each bulb input. <b>C</b> reads the bulb toward the slope in compare mode.</p>
+<p>Seven repeaters going south and five going north add 12 × 8 = 96 game ticks. The yellow branch reaches the torch through a separate four-tick repeater. Leave this branch intact to close pickup before release.</p>
+</div></div>
+<h3>Finish the test track along Z = 0</h3>
+<p>X +1 to +5 are powered rails. Put a detector at +6, plain rails at +7 and +8, unpowered powered rails at +9 through +12 and an end block at +13. These brakes exist for inspection. Replace them with the departure line only after testing.</p>
+<p class="check"><strong>Materials.</strong> 19 repeaters, 10 dust, one comparator, one waxed copper bulb, one stone button, one sticky piston, one torch, one dispenser, one shulker, one redstone block, one activator rail, one detector rail, three plain rails, nine powered rails and 52 ordinary solid blocks. Bring hopper carts and sand separately.</p>
+</article>
+
+<article class="block" id="timings">
+<div class="row"><span class="code">02.2 / Measurements</span><span class="tag">GameTest · 1.21.11</span></div>
+<h2>What to watch on a single press</h2>
+<p>These are the first observed states at one-game-tick sampling intervals in a vanilla <a href="https://minecraft.wiki/w/GameTest">GameTest</a> world. Tick 0 is the start of a 20-game-tick button pulse. Use differences between events when comparing a local recording.</p>
+<table><thead><tr><th>Tick</th><th>Observed state</th></tr></thead><tbody>
+<tr><td>+7</td><td>One empty cart is on the slope. The stop is extended.</td></tr>
+<tr><td>+29 to +124</td><td>Pickup is enabled for 96 ticks. Sand enters one item at a time.</td></tr>
+<tr><td>+125</td><td>Pickup is disabled. A full load is 96 items.</td></tr>
+<tr><td>+131</td><td>The stop starts to retract. Gravity handles the launch.</td></tr>
+<tr><td>+153</td><td>The stop is back in position.</td></tr>
+<tr><td>+157</td><td>The exit detector turns on. It is off again at +177.</td></tr>
+<tr><td>+200</td><td>Next scheduled start, conditional on a clear bay and a valid source.</td></tr>
+</tbody></table>
+<div class="note"><p><b>Box swap target · 43 ticks (2.15 s).</b> The 104-tick gap includes 32 ticks from cutoff to detection and 29 ticks from the next start to pickup. With this detector, the swap and permission logic have 200 − 157 = 43 ticks before the next start. Give the circuit margin for signal propagation. An overrun delays the next cart.</p></div>
+<h3>Faults to reproduce separately</h3>
+<ul>
+<li><b>94 items.</b> The first build had two maximum-delay repeaters before the split. The dispenser pulse overlapped the pickup window. Restoring the third produced 96. A 30-tick start pulse gave 92 even with the third repeater. Keep the stone button.</li>
+<li><b>Early release.</b> In a separate direct-control test, the piston could start retracting up to five ticks early without losing sand. Six ticks early gave 95, ten gave 91. The cart loses reach before clearing the rail. Keep pickup independent of motion.</li>
+<li><b>Stalled cart.</b> An immovable stop held the cart at 96, with no exit signal. A future controller must stay busy and block box breaking. An empty box launched an empty cart on this manual bench, so the future start gate needs a nonempty-box check too.</li>
+</ul>
+<p class="check"><strong>Test scope.</strong> The <a href="#j21">journal</a> records the 35-run sample. For slow inspection in a separate Creative world with commands, use <code>/tick rate 5</code> and return to <code>/tick rate 20</code> afterward, or <a href="https://feedback.minecraft.net/hc/en-us/articles/20707371679117-Minecraft-Java-Edition-Snapshot-23w43a">freeze and step the game</a>. Watch the rail itself. The bulb changes first.</p>
 </article>
 
 <article class="block" id="clearance">
@@ -596,8 +705,8 @@ Arrival gap = 10 s + change in trip time</div>
 <ul><li>The shared box is confirmed present and empty.</li><li>No cart occupies the pickup area and entry is locked.</li><li>The selected shell return is ready and the catcher is clear.</li></ul></div>
 <h3>Proposed sequence</h3>
 <ol>
-<li><b>Admit one.</b> Mark the bay occupied before opening the entry gate. Hold the next cart upstream. Start from a known clear bay. Treat unknown occupancy as blocked.</li>
-<li><b>Clear the departing cart.</b> Disable suction after loading. Wait for a fresh pulse from an exit detector on a one-way section beyond all possible drop positions. Keep the occupied state until that pulse. Require the detector to reset before the next admission. Test the distance with an actual dropped shell and a stalled cart.</li>
+<li><b>Admit one.</b> Latch the bay busy before pulsing the cart dispenser. Require a closed stop, powered activator, nonempty box, cart in stock and clear exit track. Hold the next cart upstream. Start from a known clear bay. Treat unknown occupancy as blocked.</li>
+<li><b>Clear the departing cart.</b> Disable suction after loading. Wait for a fresh pulse from an exit detector on a one-way section beyond all possible drop positions. Keep the occupied state until that pulse. Begin recovery on the new rising edge. Require the detector to reset before the next admission. Test the distance with an actual dropped shell and a stalled cart.</li>
 <li><b>Decide.</b> If items remain, leave the box in place and repeat. If the last load emptied it, keep the entry closed. An already empty player box skips cart admission entirely and uses the previously confirmed clear state.</li>
 <li><b>Recover.</b> Pulse the piston once. Catch the shell in an enclosed, isolated collector. If using a hopper below the rail, keep it locked while any cart is above it so it cannot drain the load. Confirm the shell entered the correct return buffer.</li>
 <li><b>Reset.</b> Confirm the piston has retracted and the site is clear. Release the source latch, place the next box, verify its state and only then admit a cart for a nonempty box.</li>
@@ -775,7 +884,7 @@ Arrival gap = 10 s + change in trip time</div>
 <p class="lead">The plan shows what to build today. This journal keeps the decisions, discarded options and test results that got us here.</p>
 <div class="note"><p><b>How we update this file.</b> Change the current design where it lives, recalculate affected values and append a dated entry here. Preserve earlier entries. For a test, include the game version, setup, expected and observed numbers, then link to the affected section.</p></div>
 <h2><time datetime="2026-12-16">16 December 2026</time></h2>
-<p class="small">Initial design discussion, in decision order. Calculation and geometry checks only.</p>
+<p class="small">Design decisions and test results in the order they were made.</p>
 <div class="history">
 <article id="j01">
 <div class="code">01 · Requirements</div><h3>Keep two destinations and finish every batch</h3>
@@ -857,11 +966,20 @@ Arrival gap = 10 s + change in trip time</div>
 <div class="code">19 · Proposal · 16 Dec 2026</div><h3>Use the cart dispenser as parking</h3>
 <p>Try <a href="#fleet">breaking empty return carts</a> at the balcony and storing the fleet as items. Protect the cart supply from leftover cargo. Measure recovery separately from the 104 ticks at the shared bay. Keep live parking available as a fallback until the recycler passes.</p>
 </article>
+<article id="j20">
+<div class="code">20 · Geometry · 16 Dec 2026</div><h3>Let gravity launch the loaded cart</h3>
+<p>Java 1.21.11, default minecart physics. A side dispenser, sloped activator rail, box two blocks above the rail and a stop over the first flat rail worked together. A separate timing sweep with 128 sand measured 96 when the piston was triggered five ticks early and 95 at six. Close pickup before moving the stop. <a href="#meter">Section and trial</a></p>
+</article>
+<article id="j21">
+<div class="code">21 · Bench results · 16 Dec 2026</div><h3>35 of 35 cart loads matched their targets</h3>
+<p>In vanilla Java 1.21.11 GameTest, reloaded the saved schematic through a vanilla structure conversion. Applied a 20-tick start pulse every 200 ticks. Ten tests starting at 97 sand gave 96 with one left. Single loads of 1, 37, 95 and 96 matched. A box of 193 gave 96, 96 and 1. All 18 carts from 1,728 held 96. The detector first went high at +157 on every run.</p>
+<p>The harness supplied carts and test inputs, removed caught carts and read the outputs. Litematica placement in a client, automated box recovery, recycling and the full track remain untested. Next, add the <a href="#clearance">interlock</a> and try a two-box swap inside the <a href="#timings">43-tick window</a>.</p>
+</article>
 <!-- Append dated decisions and test results here. Keep prior entries unchanged. -->
 </div>
 </section>
 </main>
-<footer><span>Super smelter · Java Edition · Draft 05</span><a href="#top" id="backtop">Back to top ↑</a></footer>
+<footer><span>Super smelter · Java Edition · Draft 06</span><a href="#top" id="backtop">Back to top ↑</a></footer>
 </div>
 <script>
 (()=>{

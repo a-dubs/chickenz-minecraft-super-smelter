@@ -1,0 +1,53 @@
+<div id="loader-trial">
+<style>
+#loader-trial{--ink:var(--foreground);--soft:var(--muted-foreground);--base:var(--background);--line:color-mix(in srgb,var(--ink) 29%,var(--base));--wash:color-mix(in srgb,var(--ink) 7%,var(--base));--a:var(--chart-2);--b:var(--chart-1);--fillA:color-mix(in srgb,var(--a) 15%,var(--base));--fillB:color-mix(in srgb,var(--b) 14%,var(--base));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));align-items:start;gap:16px;font:14px/1.35 var(--font-sans,system-ui);color:var(--ink);container-type:inline-size}
+#loader-trial figure{margin:0;min-width:0;width:100%}
+#loader-trial figcaption{font-size:14px;font-weight:600;line-height:1.4;margin:0;color:var(--ink)}
+#loader-trial svg{display:block;width:100%;height:auto;max-width:390px;margin:auto;font-size:14px;fill:var(--ink);font-variant-numeric:tabular-nums}
+#loader-trial .smalltext{font-size:13px;fill:var(--soft)}
+#loader-trial .outline{stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+#loader-trial .nums{font-weight:600;text-anchor:middle}
+</style>
+<figure>
+<figcaption>Eastbound track · Gate closed</figcaption>
+<svg role="img" aria-label="Side section. A shulker sits two blocks above the sloped activator rail, with one air block between them. The gate block is above the first flat powered rail." viewBox="0 0 340 247">
+<defs>
+<pattern id="ribs" width="12" height="7" patternUnits="userSpaceOnUse"><path d="M3 0V7" stroke="var(--ink)" stroke-width="2"/></pattern>
+<pattern id="gatehat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="var(--b)" stroke-width="1.4"/></pattern>
+</defs>
+<g fill="var(--wash)" stroke="var(--line)"><path d="M40 138H100V198H40Z M40 198H340V221H40Z M100 198V221M160 198V221M220 198V221M280 198V221"/></g>
+<g class="outline" stroke="var(--a)" fill="var(--fillA)">
+<path d="M100 18H160V78H100Z"/><path fill="var(--a)" d="M100 18H160V42H145V50H115V42H100Z"/><path d="M117 35H143V46H117Z"/><path d="M117 62H143" stroke-width="3"/>
+</g>
+<g stroke="var(--line)" fill="none" stroke-dasharray="4 3"><path d="M100 78V138H160V78 M100 138V198 M160 138V198"/></g>
+<g stroke="var(--ink)" stroke-width="1.3" fill="url(#ribs)"><rect x="40" y="131" width="60" height="7"/><rect x="160" y="191" width="180" height="7"/></g>
+<g transform="translate(100 138) rotate(45)"><rect width="85" height="7" y="-7" fill="var(--fillA)" stroke="var(--a)" stroke-width="2"/><path d="M6 -8V1M18 -8V1M30 -8V1M42 -8V1M54 -8V1M66 -8V1M78 -8V1" stroke="var(--a)" stroke-width="3"/></g>
+<g class="outline" stroke="var(--ink)" fill="var(--base)">
+<circle cx="114" cy="159" r="5"/><circle cx="146" cy="159" r="5"/>
+<path d="M108 124H152V132L138 140V146H122V140L108 132Z" fill="var(--wash)"/><path d="M108 130H152"/>
+<path d="M101 136H159L154 155H106Z" fill="var(--base)"/><path d="M107 142H153M108 148H152" stroke="var(--line)"/></g>
+<path d="M160 78H220V138H160Z" fill="var(--fillB)" stroke="var(--b)" stroke-width="1.7"/>
+<path d="M160 78H220V138H160Z" fill="url(#gatehat)"/>
+<g class="outline" stroke="var(--ink)" fill="none"><path d="M169 47H183M228 104H239M92 108H76M142 179L128 211H83M243 173H318L311 167M318 173L311 179"/></g>
+<text x="189" y="44">Shulker box</text><text class="smalltext" x="189" y="61">Y + 2</text>
+<text x="69" y="104" text-anchor="end">Air gap</text><text class="smalltext" x="69" y="121" text-anchor="end">Y + 1</text>
+<text x="244" y="100">Stop block</text><text class="smalltext" x="244" y="117">Y + 1</text>
+<text x="16" y="236">Activator rail</text><text x="235" y="236">Powered rails</text>
+</svg>
+</figure>
+<figure>
+<figcaption>Cart load by piston release timing</figcaption>
+<svg viewBox="0 0 340 247" role="img" aria-label="With the gate released zero to five game ticks before cutoff the cart held 96 items. At six ticks early it held 95. At seven, eight and ten ticks early it held 94, 93 and 91 items respectively.">
+<text x="10" y="27" class="smalltext">Items in the cart</text>
+<g fill="none" stroke="var(--line)"><path d="M35 51H321M35 78H321M35 105H321M35 132H321M35 159H321M35 186H321"/></g>
+<g text-anchor="end" class="smalltext"><text x="26" y="55">96</text><text x="26" y="82">95</text><text x="26" y="109">94</text><text x="26" y="136">93</text><text x="26" y="163">92</text><text x="26" y="190">91</text></g>
+<path d="M43 51H178" fill="none" stroke="var(--a)" stroke-width="2.8"/>
+<path d="M178 51L313 186" fill="none" stroke="var(--b)" stroke-width="2.8"/>
+<g fill="var(--a)"><circle cx="43" cy="51" r="4"/><circle cx="70" cy="51" r="4"/><circle cx="97" cy="51" r="4"/><circle cx="124" cy="51" r="4"/><circle cx="151" cy="51" r="4"/><circle cx="178" cy="51" r="4"/></g>
+<g fill="var(--b)"><rect x="201" y="74" width="8" height="8"/><rect x="228" y="101" width="8" height="8"/><rect x="255" y="128" width="8" height="8"/><rect x="309" y="182" width="8" height="8"/></g>
+<text x="189" y="46">96</text><text x="217" y="75">95</text><text x="272" y="179">91</text>
+<g class="smalltext" text-anchor="middle"><text x="43" y="207">0</text><text x="97" y="207">2</text><text x="151" y="207">4</text><text x="205" y="207">6</text><text x="259" y="207">8</text><text x="313" y="207">10</text></g>
+<text x="178" y="236" text-anchor="middle">Game ticks before pickup stops</text>
+</svg>
+</figure>
+</div>
