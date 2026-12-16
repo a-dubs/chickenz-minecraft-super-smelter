@@ -197,7 +197,7 @@ footer a{flex:none}
 <path fill="#102e40" d="M11 11h18v5H11zm0 12h3v-3h12v3h3v8H11z"/>
 <path fill="#ff9447" d="M14 25h3v2h2v-5h3v3h2v-2h2v7H14z"/><path fill="#ffe2a0" d="M18 27h5v3h-5z"/>
 </svg><span>Super smelter<small>Design &amp; build journal</small></span></a>
-<div class="stamp">Draft 04 &nbsp;·&nbsp; <time datetime="2026-12-16">16 Dec 2026</time></div>
+<div class="stamp">Draft 05 &nbsp;·&nbsp; <time datetime="2026-12-16">16 Dec 2026</time></div>
 </div></div></header>
 <nav aria-label="Document sections"><div class="wrap"><div class="tabs">
 <a href="#plan" aria-current="page">Plan</a><a href="#layout">Layout</a><a href="#math">Math</a><a href="#circuits">Circuits</a><a href="#journal">Journal</a>
@@ -271,8 +271,8 @@ footer a{flex:none}
 <div><dt>Peak output</dt><dd>34,560 items/h</dd></div>
 <div><dt>Fuel</dt><dd>Farm-fed kelp blocks</dd></div>
 </dl>
-<div class="next"><div class="eyebrow">First prototype · Untested</div>
-<a href="#arm">Build one 24-furnace arm →</a><br>Send in 96 items. Look for one at every position and 72 still in the cart.</div>
+<div class="next"><div class="eyebrow">Next prototype · Untested</div>
+<a href="#meter">Meter one cart from a shulker →</a><br>Start with 97 sand. Look for 96 in the cart and one left in the box.</div>
 </div>
 <figure>
 <div class="plate">
@@ -409,7 +409,7 @@ footer a{flex:none}
 </div>
 <h2 id="zones">Where the machinery goes</h2>
 <table><thead><tr><th>Zone</th><th>Connections and open work</th></tr></thead><tbody>
-<tr><td>Behind the balcony</td><td>Park the input fleet. Select boxes before the one cart stop and keep empty-box returns clear of the rails. Let a cart with leftovers bypass fresh loading.</td></tr>
+<tr><td>Behind the balcony</td><td>Test a <a href="#fleet">cart breaker and dispenser</a> on the return line. Keep the cart collector separate from the empty-box return. Divert leftover loads before the breaker.</td></tr>
 <tr><td>Concealed corridor</td><td>Separate powered grades for loaded and returning carts. Carry the water line and simple run-permission signal alongside. Keep both tracks clear in normal operation.</td></tr>
 <tr><td>Smokestacks</td><td>Provide the approach to A and exit from D, fuel buffer and local fuel stop. No receiving inventory or second raw-material loader is planned here.</td></tr>
 <tr><td>Arm roots</td><td>Two output banks feed one buffer and one dropper per arm. Run all four into water without merging them through one hopper.</td></tr>
@@ -436,7 +436,7 @@ footer a{flex:none}
 <tr><td>L<sub>m</sub></td><td>20 rails</td><td>One local connection between arms. Only three remain. <span class="tag est">Estimate</span></td></tr>
 <tr><td>L<sub>u</sub></td><td>4 rails</td><td>Extra positions at each input U-turn. Exact on the proposed grid. <span class="tag est">Estimate</span></td></tr>
 <tr><td>L<sub>in</sub></td><td>120 rails</td><td>Loaded leg from the balcony gate to just before the first A hopper. <span class="tag est">Estimate</span></td></tr>
-<tr><td>L<sub>up</sub></td><td>120 rails</td><td>After the last D hopper, through the return, queue and shared bay, back to the gate. <span class="tag est">Estimate</span></td></tr>
+<tr><td>L<sub>up</sub></td><td>120 rails</td><td>Return track after D and station rails up to the gate. Count time spent in item form separately in T<sub>o</sub>. <span class="tag est">Estimate</span></td></tr>
 <tr><td>T<sub>o</sub></td><td>Unmeasured</td><td>Extra time beyond nominal rolling and loading, excluding deliberate waiting for a departure slot. Allow 5 s in the planning example only.</td></tr>
 </tbody></table>
 <h3>Mechanics assumed for vanilla Java</h3>
@@ -471,11 +471,11 @@ All arms = M × F ÷ T<sub>s</sub> = <strong>9.6 items/s</strong><br>
 T<sub>d</sub> = Q ÷ 9.6 = <strong>10 s</strong><br>
 T<sub>load</sub> = Q ÷ H<sub>m</sub> = 96 ÷ 20 = 4.8 s<br>
 T<sub>swap</sub> ≤ T<sub>d</sub> − T<sub>load</sub> = <strong>5.2 s</strong> (104 game ticks)</div>
-<p>The 5.2 seconds includes clearing the cart, recovering the shell when a box empties, placing the next box and positioning the next cart. Time from the end of one loading window to the start of the next. Count overlapping work only once.</p>
+<p>Measure from the end of one pickup window to the start of the next. The bay has 104 ticks to clear the cart, change the box if needed and position the next cart. A separate recycler can work throughout the cycle while another cart is available. Count only the time the bay actually waits for it.</p>
 
 <h3 id="swap-budget">The box-change deadline</h3>
 <div class="eq">200 game ticks per departure − 96 collection ticks<br>= <strong>104 ticks for the entire changeover</strong></div>
-<p>A full box needs 18 loads but gives the same 104-tick swap window between carts 18 and 19. Test with two full boxes back to back. If <a href="#clearance">cart clearance or shell recovery</a> takes longer, delay the next cart and measure the missed time. Never bypass the piston interlock.</p>
+<p>One full box gives 17 ordinary transitions, then one changeover to the next box. Two boxes of 96 items each reproduce that changeover immediately. Measure both the pickup gap and the departure spacing. If <a href="#clearance">clearance or shell recovery</a> runs late, delay the next load and record the overrun. Never bypass the interlock.</p>
 <h2 id="cycle">How many carts does the balcony need?</h2>
 <p>The balcony is roughly 60 blocks from the stack center and 40 above the floor. The rail route must get behind the wall and below the floor, then rise to the arms. The two offsets alone cannot tell us travel time.</p>
 <div class="note"><p><b>Planning allowance.</b> Use 120 positions each way as a first budget. That gives roughly 60 across the room and 60 for the concealed grade, approach and turns per leg. This is an estimate for sizing the queue. The ascent and descent can take different times.</p></div>
@@ -498,7 +498,7 @@ Estimated arrivals at A → 15, 25, 35, 45 s<br>
 Arrival gap = 10 s + change in trip time</div>
 <p>A constant 15-second trip shifts every arrival by 15 seconds. The gap stays at ten. A slower cart can open a gap at A even when dispatches are perfect. Test both light and full loads. The earliest first result in the example is around 4.8 + 15 + 10 = 29.8 seconds from starting the load, plus handling and output travel.</p>
 <h3>Replace the estimates with measurements</h3>
-<p>Time the loaded leg to A, passage through D and powered return to the next ready state. Include mandatory stops and reloading. Exclude intentional waiting in a queue or for the clock. Measure both an ordinary reload and a box changeover. Six carts require ≤60 s, seven require ≤70 s. Leave margin for variation.</p>
+<p>Time the trip through D and the return to the cart supply. Add the time to dispense, reload and launch again. Include mandatory stops, breaking and collection. Exclude deliberate waiting for a slot. Six carts require ≤60 s, seven require ≤70 s. Leave margin for variation.</p>
 <p>With the same five-second allowance, seven carts give both outside legs about (70 − 4.8 − 5) × 8 − 172 = 309.6 nominal rail positions combined. Actual measured times decide. If the route runs late, check speed and stalls before adding carts.</p>
 
 <h2 id="kelp">Fuel and uneven loads</h2>
@@ -534,12 +534,12 @@ Arrival gap = 10 s + change in trip time</div>
 <section class="sheet" id="circuits" aria-labelledby="ct">
 <div class="kicker">Redstone · Build order</div>
 <h1 id="ct">Circuit notebook</h1>
-<p class="lead">Prove one arm first. Once it reliably takes 24 items from a moving cart, work back toward the station and then through fuel, outputs and recovery.</p>
+<p class="lead">Start at <a href="#meter">02, the 96-item loader</a>. Test pickup, launch and box changes separately. One furnace arm and the cart recycler can each be tested on a short track before the tunnel exists.</p>
 <ol class="toc">
 <li><a href="#arm"><span>01</span>One furnace arm</a></li>
 <li><a href="#meter"><span>02</span>96-item loader</a></li>
 <li><a href="#clearance"><span>02A</span>Cart clearance and box change</a></li>
-<li><a href="#fleet"><span>03</span>Cart queue and dispatch</a></li>
+<li><a href="#fleet"><span>03</span>Cart recycling and dispatch</a></li>
 <li><a href="#boxes"><span>04</span>Shulker filter and shared dispenser</a></li>
 <li><a href="#deposit"><span>04A</span>Loose-item deposit station</a></li>
 <li><a href="#returns"><span>04B</span>Player returns and recycling</a></li>
@@ -554,7 +554,7 @@ Arrival gap = 10 s + change in trip time</div>
 </ol>
 
 <article class="block" id="arm">
-<div class="row"><span class="code">01 / Distribution</span><span class="tag est">First prototype</span></div>
+<div class="row"><span class="code">01 / Distribution</span><span class="tag open">Untested</span></div>
 <h2>One furnace arm</h2>
 <p>We need a loaded cart to lose exactly one item at each of 24 positions. A total of 24 transferred items alone cannot prove that the split is even.</p>
 <h3>Build the test track</h3>
@@ -575,16 +575,17 @@ Arrival gap = 10 s + change in trip time</div>
 </article>
 
 <article class="block" id="meter">
-<div class="row"><span class="code">02 / Loading</span><span class="tag open">Untested</span></div>
+<div class="row"><span class="code">02 / Loading</span><span class="tag est">Next prototype</span></div>
 <h2>96-item loader</h2>
-<p>Park an empty cart under the one shared shulker on the balcony. An activator rail controls suction. A timed window sets the full load and naturally lets a short batch leave.</p>
-<h3>Proposed sequence</h3>
-<ol><li>Confirm the bay has a cart, a nonempty source and permission to load. Keep collection disabled during entry.</li>
-<li>Give the stationary cart 96 active game ticks, equal to 48 redstone ticks. Disable collection before moving or changing a box.</li>
-<li>Release a nonempty cart on its slot. If the box runs dry early, finish the timer and send the partial load. If nothing loaded, hold the cart and inhibit the piston until the bay is cleared. A zero signal from the box alone never fires the breaker.</li></ol>
-<h3>Still to solve</h3>
-<p>Choose the physical stop, release and timer. See the <a href="#clearance">box-change interlock</a>. A comparator can establish empty versus nonempty. Its fullness bands cannot distinguish exactly 96 items. Measure the actual pickup window including the arrival and release ticks.</p>
-<p class="check"><strong>Pass condition.</strong> Try 0, 1, 37, 95, 96, 97 and 1,728 identical items. No empty dispatch. A full cart leaves with 96 every time, with at most 104 game ticks of non-loading work on the shared station.</p>
+<p>Use the cart as the counter. With room for the items and a continuous supply of sand, a <a href="https://minecraft.wiki/w/Minecart_with_Hopper">hopper cart</a> pulls one item each game tick. A <a href="https://minecraft.wiki/w/Redstone_Comparator">comparator</a> reads strength 5 for 92 through 114 ordinary 64-stack items in a five-slot cart. It cannot tell 95, 96 and 97 apart.</p>
+<div class="note"><p><b>First Creative test · 97 sand.</b> Leave the box breaker disconnected. Park one empty cart on a powered <a href="https://minecraft.wiki/w/Activator_Rail">activator rail</a> directly under a shulker. Confirm it takes nothing. Unpower the rail for 96 game ticks, then restore power. Leave the cart there. Expect 64 + 32 in the cart and one in the box. Starting with exactly 96 would hide a late cutoff.</p></div>
+<h3>Make a test timer</h3>
+<p>On <a href="https://feedback.minecraft.net/hc/en-us/articles/27547857163917-Minecraft-Java-Edition-1-21-Tricky-Trials">Java 1.21+</a>, start with a lit copper bulb. Read it with a comparator to power the activator rail. Split one short button pulse into two isolated paths to the bulb. Give the second path 12 extra <a href="https://minecraft.wiki/w/Redstone_Repeater">repeaters at maximum delay</a>. Match all other delays. The first pulse turns the bulb off and the second turns it back on 12 × 8 = 96 game ticks later. Allow both pulses to finish before retriggering.</p>
+<h3>Add one moving part at a time</h3>
+<ol><li>Dispense an empty cart onto the powered activator rail. Wait before starting the timer. Check for premature pickup and accidental second dispenses when the rail toggles.</li>
+<li>Test a separate release onto the powered departure track. An activator rail controls pickup and provides no launch force. Check the payload again beyond the bay. The stop and release geometry is still open.</li>
+<li>Try 193 sand in one box. Expect 96, 96 and 1 on successive departures. A short load can wait out the same window. An empty box skips cart admission. If a cart fails to load, hold for recovery.</li></ol>
+<p class="check"><strong>Pass condition.</strong> Repeat the 97-item check ten times with an empty cart and fresh supply. Then test 0, 1, 37, 95, 96, 193 and 1,728. Inspect each cart before distribution. No empty departures, extra pickups or lost final items.</p>
 </article>
 
 <article class="block" id="clearance">
@@ -602,17 +603,23 @@ Arrival gap = 10 s + change in trip time</div>
 <li><b>Reset.</b> Confirm the piston has retracted and the site is clear. Release the source latch, place the next box, verify its state and only then admit a cart for a nonempty box.</li>
 </ol>
 <p>Confirm placement separately from fullness. Both air and an empty box read zero. A missed exit, blocked return, unconfirmed shell or stale detector signal must hold the station. A timeout can light a fault lamp but cannot count as clearance.</p>
-<p class="check"><strong>Pass condition.</strong> Stop a cart under a depleted box, then just short of the detector. The piston must stay idle in both cases. Block the catcher and check that entry stays closed. Finally verify the <a href="#swap-budget">104-tick budget</a> with full boxes and the exact shell count with 0, 1, 37 and 97 items.</p>
+<p class="check"><strong>Pass condition.</strong> Stall the outgoing cart under the box and just short of the detector. In both cases the piston stays idle. Block the catcher and verify entry stays closed. Run two 96-item boxes back to back. Require two recovered shells, two 96-item carts, a <a href="#swap-budget">pickup gap of at most 104 ticks</a> and departures 200 ticks apart. Repeat at the boundary between two full boxes.</p>
 </article>
 
 <article class="block" id="fleet">
-<div class="row"><span class="code">03 / Circulation</span><span class="tag open">Untested</span></div>
-<h2>Cart queue and dispatch</h2>
-<p>At the balcony, reuse the same holding positions in series. Reserve parking for all seven carts when the system is idle. Hold the first waiting cart outside the shared bay’s pickup range. Both box sources use the same rail stop. Start the 200-game-tick clock on the first departure.</p>
-<div class="eq">0, 10, 20, 30, 40, 50, 60 s → carts 1 through 7<br>70 s → cart 1 again</div>
-<h3>Still to solve</h3>
-<p>Size the physical queue for the final fleet. Detect cart presence separately from contents. A returning cart with leftovers bypasses fresh loading and uses a normal departure slot for one retry. Hold and signal a fault if the retry fails. Never send a second cart to catch up after a missed slot.</p>
-<p class="check"><strong>Pass condition.</strong> Sustain 200-game-tick departures over a full box. Empty every source, let all carts park and restart without bunching, reloading a leftover cart or dispatching an empty one.</p>
+<div class="row"><span class="code">03 / Circulation</span><span class="tag open">Proposed</span></div>
+<h2>Recycle returning carts as items</h2>
+<p>Try a separate breaker on the return line behind the balcony. Since <a href="https://feedback.minecraft.net/hc/en-us/articles/6731464524941-Minecraft-Java-Edition-1-19">Java 1.19</a>, a broken hopper cart drops as one reusable item. All seven proposed carts fit in a dedicated nine-slot <a href="https://minecraft.wiki/w/Dispenser">dispenser</a>. Keep the single fuel cart at the hub.</p>
+<div class="eq">Empty return → breaker → hopper → cart dispenser → shared bay<br>Required average recovery = 1 cart per 200 ticks = 6 carts/min</div>
+<h3>Protect the cart supply</h3>
+<ol>
+<li>Stop the return on a <a href="https://minecraft.wiki/w/Detector_Rail">detector rail</a>. Confirm presence separately from the comparator reading. Wait for a stable reading before deciding. Default to holding the cart on an uncertain result.</li>
+<li>Only break a confirmed empty cart. A <a href="https://storagecatalog.org/dictionary/1455675378931728598-cart-yeet/">cart breaker</a> also drops any cargo. Divert a cart with leftovers intact for one retry on a normal slot, bypassing fresh loading. Hold and signal a fault if the retry fails.</li>
+<li>Catch the cart item in an isolated hopper. Keep shulker shells and loose items out. Dispense once only when a cart is available, the bay is clear and the placed box contains work.</li>
+</ol>
+<h3>Time the return independently</h3>
+<p>The recycler can run during loading. Measure the time until a returned cart is available in the dispenser and include it in the <a href="#cycle">fleet calculation</a>. With seven carts, one recycled cart must be ready to start loading in time for departure eight at 70 seconds. Any recovered cart can fill that slot. Keep the original live-cart queue as a fallback.</p>
+<p class="check"><strong>Pass condition.</strong> On a short track, return all seven empties and find seven cart items in the dispenser. Repeat with one sand left in one cart. That cart must bypass the breaker intact. Test a blocked collector, then run 18 departures at 200-tick spacing and account for all seven carts after draining.</p>
 </article>
 
 <article class="block" id="boxes">
@@ -656,13 +663,13 @@ Arrival gap = 10 s + change in trip time</div>
 <article class="block" id="corridor">
 <div class="row"><span class="code">04C / Transport</span><span class="tag open">Untested</span></div>
 <h2>Hidden tracks and hub entry</h2>
-<p>Give each direction a dedicated one-way line. Fold the powered grades into the wall or route them along the corridor. Cross below the floor and climb into the stacks. Give loaded carts a full-speed approach to A. After D, take the return track directly back to the balcony queue.</p>
+<p>Give each direction a dedicated one-way line. Fold the powered grades into the wall or route them along the corridor. Cross below the floor and climb into the stacks. Give loaded carts a full-speed approach to A. After D, take the return track directly back to the balcony cart check.</p>
 <h3>Keep the hub simple</h3>
 <p>There is no routine unloading, secondary loader or second dispatch clock at the stacks. Leave access to the bends and slope transitions. Add a local spacing gate only if tests show that the common route cannot keep arrivals evenly spaced.</p>
 <h3>Track trial</h3>
 <ol><li>Time 96-item loads from each box queue at the same gate and immediately before A. Repeat with 1 and 37 items, including a light cart following a full one.</li>
 <li>Time D exit to balcony return with an empty cart and one carrying leftovers. Check climb speed and ramp clearance.</li>
-<li>Mark one cart and measure its complete cycle. Use the <a href="#cycle">fleet calculation</a> to update the provisional seven-cart count.</li></ol>
+<li>Run one cart alone. Time departure through recovery into the dispenser, then add measured dispensing, loading and launch time. Update the <a href="#cycle">seven-cart estimate</a> and test with the whole fleet.</li></ol>
 <p class="small">For a server performance check, compare tick time with the route idle and under sustained traffic in the same loaded area. The throughput model assumes 20 TPS and cannot predict server cost.</p>
 <p class="check"><strong>Pass condition.</strong> Consecutive full carts reach the first hopper 200 game ticks apart without collisions, missed pulls or stalls. The slowest cart can be ready again within 70 seconds, with room to spare.</p>
 </article>
@@ -702,10 +709,10 @@ Arrival gap = 10 s + change in trip time</div>
 <h2>Startup, shutdown and faults</h2>
 <p>Keep input dispatch, fuel service and output draining independent. A pause in new work must leave a safe path for carts returning and for items already cooking.</p>
 <table><thead><tr><th>State</th><th>Expected behavior</th></tr></thead><tbody>
-<tr><td>Idle</td><td>Park carts, disable collection and stop empty dropper clocks. Keep the loose deposit station available while its queue has space.</td></tr>
+<tr><td>Idle</td><td>Store the carts, disable collection and stop empty dropper clocks. Keep the loose deposit station available while its queue has space.</td></tr>
 <tr><td>Prime</td><td>Confirm fuel, a clear path, a selected destination and room for the next load.</td></tr>
 <tr><td>Run</td><td>Dispatch at the shared gate. Continue while either source has work and output is safe.</td></tr>
-<tr><td>Drain</td><td>Send the final partial cart. Let the last cart return, finish all smelts and clear outputs before parking.</td></tr>
+<tr><td>Drain</td><td>Send the final partial cart. Recover all carts, finish all smelts and clear outputs before going idle.</td></tr>
 <tr><td>Hold</td><td>Stop loading on a blocked exit, uncertain bay state, missing cart or fuel shortage. Keep the entry locked and inhibit the breaker. Resume only after the route and cart count are reconciled.</td></tr>
 </tbody></table>
 <h3>Still to solve</h3>
@@ -842,11 +849,19 @@ Arrival gap = 10 s + change in trip time</div>
 <div class="code">17 · Creative to-do · 16 Dec 2026</div><h3>Save the deposit station as a Litematica schematic</h3>
 <p>The original reference is <a href="https://www.youtube.com/watch?v=ojydo0MYJr0&amp;t=335s">ianxofour’s video at 5:35</a>. Recreate the deposit mechanism in Creative, run the <a href="#deposit">04A checks</a> and verify the exported schematic with a fresh paste. PI003 remains a fallback.</p>
 </article>
+<article id="j18">
+<div class="code">18 · Next prototype · 16 Dec 2026</div><h3>Test the pickup window before the entire unloader</h3>
+<p>Start with <a href="#meter">97 sand and one stationary cart</a>. The extra item exposes a late cutoff. Add automatic placement and launch separately. Two 96-item boxes then exercise the <a href="#clearance">changeover</a> without waiting through 18 loads.</p>
+</article>
+<article id="j19">
+<div class="code">19 · Proposal · 16 Dec 2026</div><h3>Use the cart dispenser as parking</h3>
+<p>Try <a href="#fleet">breaking empty return carts</a> at the balcony and storing the fleet as items. Protect the cart supply from leftover cargo. Measure recovery separately from the 104 ticks at the shared bay. Keep live parking available as a fallback until the recycler passes.</p>
+</article>
 <!-- Append dated decisions and test results here. Keep prior entries unchanged. -->
 </div>
 </section>
 </main>
-<footer><span>Super smelter · Java Edition · Draft 04</span><a href="#top" id="backtop">Back to top ↑</a></footer>
+<footer><span>Super smelter · Java Edition · Draft 05</span><a href="#top" id="backtop">Back to top ↑</a></footer>
 </div>
 <script>
 (()=>{
