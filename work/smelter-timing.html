@@ -1,0 +1,89 @@
+<div id="smelter4">
+  <style>
+    #smelter4{--fill:var(--viz-series-1,var(--chart-1));--swap:var(--viz-series-2,var(--chart-2));--idle:color-mix(in srgb,var(--foreground) 11%,transparent);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;container-type:inline-size}
+    #smelter4 *{box-sizing:border-box}
+    #smelter4 .params{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin:0 0 14px}
+    #smelter4 .pair{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+    #smelter4 output{font-weight:600}
+    #smelter4 input{width:100%;accent-color:var(--foreground);margin:6px 0 0;min-height:22px}
+    #smelter4 .figure{border-block:1px solid var(--border);padding:14px 0}
+    #smelter4 .legend{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;font-size:12px}
+    #smelter4 .legend span{display:flex;align-items:center;gap:6px}
+    #smelter4 .legend i{width:11px;height:11px;border-radius:2px}
+    #smelter4 .interval{height:22px;position:relative;background:var(--idle);display:flex;overflow:hidden;border-radius:3px;margin-top:6px}
+    #smelter4 .slot{position:relative;display:flex;overflow:hidden;box-shadow:inset -2px 0 var(--background)}
+    #smelter4 .slot+.slot:after{position:absolute;content:"";inset:0 auto 0 0;width:2px;background:var(--background)}
+    #smelter4 .fill{background:var(--fill)}
+    #smelter4 .swap{background:repeating-linear-gradient(120deg,transparent 0 4px,color-mix(in srgb,var(--foreground) 20%,transparent) 4px 6px),var(--swap)}
+    #smelter4 .idle{background:var(--idle)}
+    #smelter4 .trace{margin-top:13px}
+    #smelter4 .trace .pair{font-size:13px}
+    #smelter4 .detail{font-size:12px;color:var(--muted-foreground,var(--foreground));margin-top:3px}
+    #smelter4 .ticks{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--muted-foreground,var(--foreground))}
+    #smelter4 .bad{color:var(--destructive);font-weight:600}
+    #smelter4 .totals{margin:12px 0 0;gap:6px 12px}
+    #smelter4 .fig{font-size:16px;font-weight:600}
+    #smelter4 .sub{font-size:13px}
+    @container (max-width:510px){#smelter4 .params{grid-template-columns:1fr;gap:6px}#smelter4 .trace .pair{align-items:start;flex-direction:column}#smelter4 .legend{gap:6px 10px}#smelter4 .totals{flex-direction:column}}
+    @media(pointer:coarse){#smelter4 input{min-height:44px;margin:0}}
+  </style>
+  <div class="params">
+    <label class="form-label"><span class="pair"><span>Furnaces per module</span><output id="nf" for="nfurnaces">24</output></span>
+      <input class="form-range" type="range" id="nfurnaces" min="8" max="50" value="24" step="1">
+    </label>
+    <label class="form-label"><span class="pair"><span>Assumed cart changeover</span><output id="nt" for="nchange">1 s</output></span>
+      <input class="form-range" type="range" id="nchange" min="0" max="6" value="1" step="0.1">
+    </label>
+  </div>
+  <div class="figure">
+    <div class="pair">
+      <strong>10 seconds at the loader</strong>
+      <div class="legend"><span><i class="fill"></i>Loading</span><span><i class="swap"></i>Changeover</span><span><i class="idle"></i>Spare</span></div>
+    </div>
+    <div id="times" aria-live="polite"></div>
+    <div class="ticks" aria-hidden="true"><span>0 s</span><span>2.5</span><span>5</span><span>7.5</span><span>10 s</span></div>
+  </div>
+  <div class="pair totals" aria-live="polite">
+    <div><div class="fig" id="speed"></div><div class="sub" id="count"></div></div>
+    <div><div class="fig" id="capacity"></div><div class="sub" id="out"></div></div>
+  </div>
+  <script>
+  (function(){
+    const root=document.getElementById('smelter4');
+    const el=id=>root.querySelector('#'+id);
+    const f=el('nfurnaces'),c=el('nchange');
+    const fmt=n=>String(Math.round(n*100)/100);
+    const routes=[['One module, one pass',4],['One module, two passes',2],['All four, one pass each',1]];
+    function draw(){
+      const F=+f.value,swap=+c.value;
+      el('nf').textContent=F;
+      el('nt').textContent=fmt(swap)+' s';
+      el('times').innerHTML=routes.map(([label,n])=>{
+        const batch=4*F/n, load=batch/20, slot=10/n, slack=+(slot-load-swap).toFixed(3);
+        const status=slack===0?'no spare time':slack>0?fmt(slack)+' s spare':fmt(-slack)+' s late';
+        const bar='<div class="slot" style="width:'+100/n+'%"><div class="fill" style="width:'+load/slot*100+'%"></div><div class="swap" style="width:'+Math.min(swap,slot-load)/slot*100+'%"></div></div>';
+        return '<div class="trace"><div class="pair"><strong>'+label+'</strong><span class="'+(slack<0?'bad':'')+'">Every '+fmt(slot)+' s · '+status+' per cart</span></div>'+
+          '<div class="detail">'+batch+' items per cart · '+fmt(load)+' s to load · '+fmt(slot-load)+' s max changeover</div>'+
+          '<div class="interval" aria-hidden="true">'+bar.repeat(n)+'</div></div>';
+      }).join('');
+      el('speed').textContent=fmt(F*0.4)+' items/s at full burn';
+      el('count').textContent=(4*F)+' furnaces · '+(1440*F).toLocaleString('en-US')+' items/h';
+      el('capacity').textContent=F===25?'4H return at capacity':'4H return · '+fmt(Math.abs(10-F*0.4))+' items/s '+(F>25?'over capacity':'spare');
+      el('capacity').classList.toggle('bad',F>25);
+      el('out').textContent=fmt(F/10)+' items/s per module · 2.5 per hopper';
+    }
+    function restore(state){
+      const s=state?.modelContent;
+      if(s && Number.isInteger(s.F) && s.F>=8 && s.F<=50)f.value=s.F;
+      if(s && Number.isFinite(s.changeoverSeconds) && s.changeoverSeconds>=0 && s.changeoverSeconds<=6)c.value=s.changeoverSeconds;
+      draw();
+    }
+    for(const control of [f,c]){
+      control.addEventListener('input',draw);
+      control.addEventListener('change',()=>window.openai?.setWidgetState?.({modelContent:{F:+f.value,changeoverSeconds:+c.value},privateContent:null})?.catch(()=>{}));
+    }
+    window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)});
+    restore(window.openai?.widgetState);
+  })();
+  </script>
+</div>

@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super smelter · Design &amp; build journal</title>
+<meta name="description" content="Vanilla Java Edition, four arms, 96 furnaces. Working layout, design calculations, circuit tests and decision history.">
+<style>
+:root {
+ --ink:#132e3b; --muted:#49616e; --paper:#f6f8f7; --line:#cddbdc; --teal:#006b61;
+ --pale:#def0eb; --amber:#8a4816; --wax:#fff0da; --grid:#102e40; --white:#fff;
+ --display:"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --rail:#ffb365; --kelp:#6ad6bd; --steel:#94c6e5;
+ color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:auto;padding:0 clamp(18px,4vw,54px)}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--amber)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #d77426;outline-offset:4px}
+:where(section,article,h2,h3,figure,aside,details){scroll-margin-top:78px}
+:focus:not(:focus-visible){outline:none}
+header{background:var(--white)}
+.mast,.tabs,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{padding-block:17px}
+.mark{display:flex;align-items:center;gap:12px;font:700 18px/1.15 var(--display);letter-spacing:-.5px;color:var(--ink);text-decoration:none}
+.mark svg{width:40px;height:40px;flex:none}
+.mark small{display:block;margin-top:5px;letter-spacing:1.3px;font:600 10px/1.1 var(--mono);text-transform:uppercase;color:var(--muted)}
+.stamp{font:12px var(--mono);color:var(--muted)}
+nav{position:sticky;top:0;background:var(--white);border-bottom:1px solid var(--line);z-index:3}
+.tabs{justify-content:flex-start;gap:clamp(14px,3.5vw,39px)}
+.tabs a{padding:10px 0 12px;display:inline-block;font-size:15px;font-weight:600;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
+.tabs a:hover,.tabs a[aria-current]{color:var(--teal);border-color:var(--teal)}
+#paper{margin-left:auto;color:var(--muted);font:600 13px var(--display);border:0;background:transparent;padding:9px 0;cursor:pointer}
+#paper:hover{color:var(--teal)}
+main{padding:clamp(28px,4vw,50px) 0 42px}
+.sheet+.sheet{margin-top:60px}
+.enhanced .sheet+.sheet{margin-top:0}
+[hidden]{display:none!important}
+h1,h2,h3,h4,p,ul,ol,figure,dl{margin:0}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.16;text-wrap:balance}
+h1{font-size:clamp(36px,5.1vw,63px);letter-spacing:-.04em;font-weight:700}
+h2{font-size:clamp(25px,3vw,35px);letter-spacing:-.04em;margin:38px 0 15px}
+h3{font-size:21px;letter-spacing:-.025em;margin:24px 0 10px}
+h4{font-size:16px;margin:18px 0 6px}
+p+p{margin-top:12px}
+p,li,dd{max-width:76ch}
+.lead{font-size:clamp(17px,1.8vw,20px);color:var(--muted);margin-top:14px;line-height:1.5;max-width:65ch}
+.kicker,.code,.tag,.eyebrow,th{font:630 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.kicker,.eyebrow{color:var(--teal);margin-bottom:11px}
+.kicker:before{content:"";display:inline-block;width:9px;height:9px;margin-right:9px;background:var(--teal)}
+.eyebrow{margin-bottom:5px}
+.tag{letter-spacing:.03em;display:inline-block;color:var(--teal);background:var(--pale);padding:4px 7px;font-size:11px;border-radius:4px}
+.tag.est{background:var(--wax);color:var(--amber)}
+.tag.open{background:#e5ebef;color:#385268}
+.hero,.split{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:clamp(26px,4.2vw,55px);align-items:center}
+.hero h1 span{display:block;color:var(--teal)}
+.hero .lead{max-width:39ch}
+.basics{margin:24px 0 20px}
+.basics div{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 0}
+.basics div:last-child{border-bottom:1px solid var(--line)}
+.basics dt{font-size:14px;color:var(--muted)}
+.basics dd{margin:0;text-align:right;font:600 14px/1.5 var(--mono)}
+.next{padding-left:16px;border-left:3px solid #d2782f;font-size:15px}
+.next .eyebrow{color:var(--amber)}
+.next a{font-weight:650}
+.plate{background:var(--grid);color:#f0f8fa;border-radius:12px;padding:16px 18px;overflow:hidden}
+.plate .row{font:12px/1.3 var(--mono);color:#d9ebf6}
+.plate svg{width:100%;display:block;margin:4px auto;max-width:600px}
+.key{display:flex;gap:7px 16px;flex-wrap:wrap;font-size:12px}
+.key span{display:flex;gap:6px;align-items:center}
+.key i{display:inline-block;width:14px;height:4px;border-radius:1px}
+.key .box{height:9px;width:9px;background:var(--rail)}
+.caption,figcaption,.small{font-size:14px;color:var(--muted);line-height:1.55}
+figcaption{margin-top:9px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 38px}
+.grid2 h3{margin-top:0}
+.band{margin-top:36px;border-top:1px solid var(--line);padding-top:2px}
+.band h2{margin-top:24px}
+.note{margin:22px 0;background:var(--pale);padding:16px 20px;border-left:3px solid var(--teal);border-radius:0 6px 6px 0}
+.note p{max-width:86ch}
+.note.warn{background:var(--wax);border-color:#ca742d}
+.note.warn b{color:var(--amber)}
+ul,ol{padding-left:22px}
+li+li{margin-top:7px}
+li::marker{color:var(--teal);font-weight:600}
+.jump{display:flex;flex-wrap:wrap;gap:8px 22px;margin:20px 0;font-size:14px}
+.jump a{font-weight:600}
+code,.mono,.eq{font-family:var(--mono);font-size:.91em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:12px 0 15px;font-size:15px;line-height:1.48;text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-size:11px;background:#e8efef}
+td,th{padding:11px 13px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+td:first-child{color:var(--ink);font-weight:620}
+td:last-child{color:#375467}
+.calc td:first-child{font:600 15px var(--mono);width:13%}
+.calc td:nth-child(2){width:24%}
+sub{font-size:.75em;line-height:0}
+.eq{display:block;margin:14px 0;padding:14px 17px;background:#e5eeee;line-height:1.85;border-radius:6px;color:#153f48;white-space:normal}
+.eq strong{color:var(--teal)}
+.split{margin-top:28px;align-items:start;grid-template-columns:1.1fr 1fr}
+.split h2:first-child{margin-top:0}
+.coords{margin:8px 0 18px;line-height:1.85;font-size:13px;color:#1c4c53;word-spacing:1px}
+.layers{background:#edf2f1;padding:15px;border-radius:8px;display:grid;gap:4px;grid-template-columns:53px 1fr 1fr;align-items:stretch;font:600 14px/1.4 var(--display)}
+.layers span{border-radius:4px;display:grid;place-items:center;text-align:center;padding:10px 3px;min-height:46px}
+.layers .y{font:12px var(--mono);color:var(--muted)}
+.mat{background:#f8d8af;color:#663512}
+.fuel{background:#b9e7db;color:#074a42}
+.fire{background:var(--grid);color:var(--rail)}
+.drain{background:#c9deeb;color:#204c66}
+.block{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:clamp(17px,2.6vw,29px);margin:20px 0}
+.block h2{font-size:clamp(21px,2.6vw,27px);margin:9px 0 14px}
+.block h3{font-size:17px;margin:16px 0 6px}
+.block p,.block li{font-size:15px}
+.block p{max-width:91ch}
+.block .small{font-size:14px}
+.block .code{color:var(--muted)}
+.check{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}
+.check strong{color:var(--teal)}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;margin-top:22px;list-style:none;padding:0}
+.toc li{border-bottom:1px solid var(--line);margin:0}
+.toc a{display:flex;align-items:baseline;gap:12px;padding:10px 0;font-size:15px;font-weight:600;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.toc span{font:13px var(--mono);color:var(--muted)}
+.history{border-left:2px solid #b8cece;margin:23px 0 0 5px;padding-left:28px;max-width:90ch}
+.history article{position:relative;padding-bottom:25px}
+.history article:before{content:"";position:absolute;left:-35px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px var(--paper)}
+.history h3{margin:3px 0 9px}
+.history p{font-size:15px}
+.history .code{font-size:11px;color:var(--muted)}
+footer{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:19px 0 32px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
+footer a{flex:none}
+@media(max-width:900px){.hero,.split{grid-template-columns:1fr 1fr;gap:23px}.hero .lead{font-size:16px}.basics{margin:15px 0}.basics div{gap:8px}.basics dt,.basics dd{font-size:13px}.plate{padding:13px}.plate .row,.key{font-size:11px}.key{gap:5px 12px}}
+@media(max-width:760px){.hero,.split,.grid2{grid-template-columns:1fr}.hero h1 span{display:inline}.hero .lead{max-width:none}.plate{max-width:560px;width:100%;margin:auto}.hero .plate{max-width:520px}.grid2{gap:23px}.toc{grid-template-columns:1fr}.split{margin-top:19px}.tabs{justify-content:space-between;gap:7px}.tabs a{font-size:14px}#paper{display:none}.mark{font-size:16px}.stamp{font-size:11px}.mast{padding-block:11px}td,th{padding:9px 8px}table{font-size:14px}.block table{font-size:13px}.calc td:first-child{font-size:13px}}
+@media(max-width:510px){body{font-size:15px}.stamp{max-width:80px;text-align:right;line-height:1.6}.tabs a{font-size:13px}.wrap{padding:0 15px}.mark small{font-size:9px}.mark{gap:8px}.mark svg{width:34px;height:34px}.calc td:first-child{width:16%}.calc td:nth-child(2){width:29%}.note{padding:13px}.layers{font-size:13px}.block{padding:14px}.history{padding-left:19px}.history article:before{left:-26px}.key{font-size:10.5px}.plate{padding:12px}.jump{gap:7px 14px}.calc td,.calc th{padding-inline:5px}h1{font-size:34px}.plate .row{font-size:10px}.block td,.block th{padding-inline:5px}}
+.writein{display:none}
+@media print{
+ @page{size:auto;margin:12mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:white;font-size:10pt;line-height:1.42}.wrap{max-width:none;padding:0}
+ nav,footer,.jump,.toc,#paper{display:none!important}
+ .sheet[hidden]{display:block!important}.sheet+.sheet{break-before:page}
+ .hero,.split,.grid2{grid-template-columns:1fr 1fr;gap:19px}.hero{align-items:start}
+ .mast{padding-block:0 10px}main{padding:5px 0}.block{padding:11px;margin:10px 0}.block,.history article,figure,.note,.eq,tr{break-inside:avoid}
+ h1{font-size:26pt}h2{font-size:16pt;margin:18px 0 9px}h3{font-size:13pt;margin:12px 0 5px}h1,h2,h3,h4{break-after:avoid}
+ .lead,.block p,.block li,td,.history p,.small,.caption,figcaption,.note,.next,.block .small{font-size:10pt;line-height:1.42}
+ .hero .lead{font-size:11pt}.plate{padding:10px}.plate .row,.key{font-size:8pt}.basics dt,.basics dd{font-size:9pt}
+ td,th{padding:5px 7px}a{color:inherit;text-decoration:none}.block h2{font-size:15pt}.block h3{font-size:12pt}
+ .basics div{padding:6px 0}.basics{margin:10px 0}.hero .lead,.lead{margin-top:9px}
+ .eq{padding:8px 13px;line-height:1.55;margin:10px 0}
+ .note{padding:10px 13px;margin:13px 0}.band{margin-top:16px}.band h2{margin-top:12px}
+ .grid2 h3{margin-top:10px}.history article{padding-bottom:15px}
+ .check{margin-top:9px;padding-top:8px}.block h2{margin:6px 0 9px}
+ #math .calc td:first-child{font-size:10pt}table{margin:7px 0 10px}
+ .split{margin-top:16px}li+li{margin-top:4px}
+ p+p{margin-top:8px}.coords{line-height:1.5}.layers span{min-height:34px;padding:6px}
+ .tag{white-space:nowrap}
+ #plan .grid2,#plan .note,#plan td,#plan .small,#plan .next,#math,#math td,#math .small,#math .note{font-size:9.5pt;line-height:1.34}
+ #plan .grid2 h3{margin:6px 0 3px}#plan .plate{padding:9px}#plan .plate svg{max-height:80mm}
+ #plan .grid2 p{margin-bottom:5px}#plan .hero{grid-template-columns:1.06fr .94fr}
+ #plan h2{margin:9px 0 4px}#plan td,#math td{padding:4px 6px}
+ #plan>p.small{display:none}
+ .writein{display:block;margin-top:9mm}.writein td{height:9mm}
+ .writein p{padding:8px 0;border-bottom:1px solid var(--line)}
+ .writein th{white-space:nowrap}.writein td:first-child{width:20%}
+ .writein td:last-child{width:32%}
+ #plan .basics{margin:7px 0} #plan h1{font-size:23pt}
+ #math h2{margin-top:15px}#math .lead{font-size:10pt}
+ #math .eq{padding:7px 13px;margin:9px 0;line-height:1.5}
+ #math .note{padding:8px 12px;margin:9px 0}#math .calc td:first-child{font-size:9.5pt}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap"><div class="mast">
+<a class="mark" href="#plan">
+<svg viewBox="0 0 40 40" role="img" aria-label="Furnace">
+<rect width="40" height="40" fill="#102e40" rx="8"/>
+<path fill="#bad4dc" d="M7 7h26v26H7z"/><path fill="#6a95a9" d="M7 14h6v5H7zm20 0h6v5h-6zM7 27h6v6H7zm20 0h6v6h-6z"/>
+<path fill="#102e40" d="M11 11h18v5H11zm0 12h3v-3h12v3h3v8H11z"/>
+<path fill="#ff9447" d="M14 25h3v2h2v-5h3v3h2v-2h2v7H14z"/><path fill="#ffe2a0" d="M18 27h5v3h-5z"/>
+</svg><span>Super smelter<small>Design &amp; build journal</small></span></a>
+<div class="stamp">Draft 01 &nbsp;·&nbsp; <time datetime="2026-12-16">16 Dec 2026</time></div>
+</div></div></header>
+<nav aria-label="Document sections"><div class="wrap"><div class="tabs">
+<a href="#plan" aria-current="page">Plan</a><a href="#layout">Layout</a><a href="#math">Math</a><a href="#circuits">Circuits</a><a href="#journal">Journal</a>
+<button type="button" id="paper" hidden>Print all ↗</button>
+</div></div></nav>
+<!-- Each grid step is one block. Rotate the north quarter clockwise about the origin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<pattern id="squares" patternUnits="userSpaceOnUse" x="-5" y="-5" width="10" height="10"><path d="M0 10V0H10" fill="none" stroke="#254454" stroke-width=".8"/></pattern>
+<g id="bank">
+<path d="M0 -115V-235" stroke="#ffb365" stroke-width="8.5" stroke-dasharray="8.5 1.5" stroke-dashoffset="-.75" />
+<path d="M0 -115V-235" stroke="#9f5422" stroke-width="3.6" stroke-dasharray="4 6" stroke-dashoffset="-3"/>
+</g>
+<g id="quarter">
+<path d="M-20 -120V-250H30V-110H70V-90H90V-70H110V-20H120" fill="none" stroke="#6ad6bd" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M-10 -120V-240H20V-100H60V-80H80V-60H100V-10H120" fill="none" stroke="#dce9f3" stroke-width="4.5" stroke-linejoin="round"/>
+<use href="#bank" x="-10"/><use href="#bank" x="20"/>
+<g stroke="#ffba78" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-48 -148v-45l-7 8m7-8 7 8M58 -193v45l-7-8m7 8 7-8"/>
+</g>
+<g fill="none" stroke="#94c6e5" stroke-width="2.6" stroke-dasharray="4 3">
+<path d="M0 -232V-95M10 -232V-95"/>
+</g>
+<path d="M-5 -102L0 -94L5 -102M5 -102L10 -94L15 -102" fill="none" stroke="#94c6e5" stroke-width="2"/>
+</g>
+<g id="map">
+<rect x="-285" y="-287" width="570" height="574" rx="4" fill="url(#squares)"/>
+<circle r="82" fill="#183c50" stroke="#406479" stroke-width="1.5" stroke-dasharray="3 4"/>
+<use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+<g fill="#f6fbff" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="16">
+<text y="-264">A · NORTH</text><text y="279">C · SOUTH</text>
+<text x="-189" y="-83">D · WEST</text><text x="191" y="-83">B · EAST</text>
+<text y="-5" font-size="21">Central hub</text><text y="19" font-size="15" fill="#b7dae7" font-weight="450">Input room</text>
+</g>
+<g fill="none" stroke="#aec8d5" stroke-width="1.4">
+<path d="M-40 -100L-108 -168H-229"/>
+<path d="M24 -128H77L110 -214H205"/>
+<path d="M-14 243L-105 195H-235"/>
+<path d="M80 50L140 110H242"/>
+</g>
+<g fill="#e4eff5" font-family="system-ui,sans-serif" font-size="17">
+<text x="-229" y="-180">Loader zone</text>
+<text x="110" y="-226">12 back</text>
+<text x="-235" y="182">4-rail turn</text>
+<text x="140" y="99">Room return</text>
+</g>
+<circle cx="-40" cy="-100" r="6.5" fill="#fff" stroke="#153849" stroke-width="2"/>
+<circle cx="24" cy="-128" r="3.5" fill="#ffb365"/>
+<g transform="translate(156 220)" fill="#a8c7d9"><path d="M0 0H100V-7M0 -7V0M50 -5V0" fill="none" stroke="#a8c7d9" stroke-width="2"/><text x="50" y="22" text-anchor="middle" font-size="15">10 blocks</text></g>
+</g>
+</defs></svg>
+<div class="wrap">
+<main>
+<!-- Update the live chapters in place. Keep each dated journal entry as a record of its own day. -->
+<section class="sheet" id="plan" aria-labelledby="pt">
+<div class="hero">
+<div>
+<div class="kicker">Vanilla Java Edition</div>
+<h1 id="pt">Four arms. <span>96 furnaces.</span></h1>
+<p class="lead">One cart visits all four arms. Each arm gets 12 items on the way out and 12 on the way back. Finished items return to the input room or travel by water to storage.</p>
+<dl class="basics">
+<div><dt>Input fleet</dt><dd>4 hopper carts</dd></div>
+<div><dt>Full dispatch</dt><dd>96 items every 10 s</dd></div>
+<div><dt>Peak output</dt><dd>34,560 items/h</dd></div>
+<div><dt>Fuel</dt><dd>Dried kelp blocks</dd></div>
+</dl>
+<div class="next"><div class="eyebrow">First prototype · Untested</div>
+<a href="#arm">Build one 24-furnace arm →</a><br>Send in 96 items. Look for one at every position and 72 still in the cart.</div>
+</div>
+<figure>
+<div class="plate">
+<div class="row"><span>01 / Rail plan</span><span>1 square = 1 block</span></div>
+<svg viewBox="-285 -290 570 580" role="img" aria-label="Plus-shaped plan with two banks of twelve per arm. The input and fuel loops go clockwise. Output flows inward."><use href="#map"/></svg>
+<div class="key"><span><i class="box"></i>Furnace</span><span><i style="background:#dce9f3"></i>Input</span><span><i style="background:var(--kelp)"></i>Fuel</span><span><i style="border-top:2px dashed var(--steel)"></i>Output</span></div>
+</div><figcaption>Proposed rail positions. The hub and output routes are schematic. <a href="#layout">Open the coordinate plan</a>.</figcaption>
+</figure>
+</div>
+<div class="band"><h2>How a job runs</h2></div>
+<div class="grid2">
+<div><h3>From either input</h3><p>Put loose smeltables in one chest and filled shulker boxes in the other. A dispenser places one box. An empty cart takes material directly from the selected source, then joins the same outbound track.</p>
+<h3>Through the four arms</h3><p>A departure gate releases one loaded cart every 200 game ticks while there is work. The cart visits A → B → C → D. Each top hopper takes one item. A separate cart supplies the side hoppers with fuel.</p></div>
+<div><h3>Back to the room or on to storage</h3><p>Two banks feed a buffer in each arm. A single lever selects one of two outlets on all four buffers. Room mode uses four independent hoppers into one double chest. Storage mode uses four droppers into a water stream.</p>
+<h3>When the batch ends</h3><p>Release the last cart with whatever it collected. With 37 items, A gets 24 and B gets 13. Stop new dispatches once the sources run dry. Keep collecting output until the last furnace finishes.</p></div>
+</div>
+<div class="note"><p><b>Design scope.</b> The rate assumes a steady supply of compatible 64-stack items, one output per ordinary furnace recipe, available fuel, clear outputs and 20 game ticks per second. Smaller loads finish automatically by design. Mixed loads, restarts and full storage still need trials.</p></div>
+<h2>What we know</h2>
+<table><thead><tr><th>State</th><th>How to read this plan</th></tr></thead><tbody>
+<tr><td><span class="tag">Chosen</span></td><td>Our design decisions, including the plus shape, returning carts, two inputs and two destinations. These stay fixed until we decide to change them.</td></tr>
+<tr><td><span class="tag est">Estimate</span></td><td>Use the printed value in the math. Replace it with a measured value once the real route or circuit exists.</td></tr>
+<tr><td><span class="tag open">Untested</span></td><td>The behavior we want from a circuit. A successful in-game test earns a dated entry with the result and game version.</td></tr>
+</tbody></table>
+<p class="small">The first four sections describe the current build. The <a href="#journal">journal</a> records why the design changed. In-game testing has yet to begin.</p>
+</section>
+
+<section class="sheet" id="layout" aria-labelledby="lt">
+<div class="kicker">Physical design · Proposed</div>
+<h1 id="lt">The plus layout</h1>
+<p class="lead">Stand at the center of the input room. North is arm A. The loading area sits between west and north, so every cart starts the same route.</p>
+<div class="split">
+<figure><div class="plate">
+<div class="row"><span>Top view · North up</span><span>+X east / +Z south</span></div>
+<svg viewBox="-285 -290 570 580" role="img" aria-label="Block grid for the four clockwise arms with the loading zone on the northwest connector."><use href="#map"/></svg>
+<div class="key"><span><i class="box"></i>Furnace</span><span><i style="background:#dce9f3"></i>Input</span><span><i style="background:var(--kelp)"></i>Fuel</span><span><i style="border-top:2px dashed var(--steel)"></i>Output</span></div>
+</div>
+<figcaption>Rail envelope of 51 × 51 blocks, from −25 through +25 on both axes. Allow extra space for walls, access, controls and the queue.</figcaption>
+</figure>
+<div>
+<h2>One repeatable quarter</h2>
+<p>Use the center block as <code>(0, 0)</code> in X and Z. Set furnace height to local Y = 0. Input rails sit two blocks higher. Positive Z points south.</p>
+<table><thead><tr><th>Arm</th><th>Out · 12</th><th>Back · 12</th></tr></thead>
+<tbody><tr><td>A · North</td><td>X = −1</td><td>X = 2</td></tr>
+<tr><td>B · East</td><td>Z = −1</td><td>Z = 2</td></tr>
+<tr><td>C · South</td><td>X = 1</td><td>X = −2</td></tr>
+<tr><td>D · West</td><td>Z = 1</td><td>Z = −2</td></tr></tbody></table>
+<p>Each bank spans distances 12 through 23 from the center along the arm. For A, run out from Z = −12 to −23, cross at Z = −24, then come back from −23 to −12.</p>
+<p class="small">The two lane centerlines are three blocks apart. Their midpoint is half a block off the center line. Rotating the same quarter keeps the arms identical and gives exactly 20 intervening rail positions at each connection.</p>
+</div>
+</div>
+<h2 id="paths">Rail coordinates</h2>
+<p>Connect consecutive points with straight rails, turning at each corner. The last point starts the next arm. Rotate the list clockwise three more times with <code>(x, z) → (−z, x)</code>. Count each shared endpoint once.</p>
+<h3>Input cart · Y = +2</h3>
+<p class="coords mono">(−1, −12) → (−1, −24) → (2, −24) → (2, −10) → (6, −10) → (6, −8) → (8, −8) → (8, −6) → (10, −6) → (10, −1) → (12, −1)</p>
+<p>One quarter contains 12 positions out, four across the tip, 12 back and 20 between arms. Each hub connection starts after the last furnace and ends before the next one. Count D → A once, including any through track at the station.</p>
+<h3>Fuel cart · Y = +1</h3>
+<p class="coords mono">(−2, −12) → (−2, −25) → (3, −25) → (3, −11) → (7, −11) → (7, −9) → (9, −9) → (9, −7) → (11, −7) → (11, −2) → (12, −2)</p>
+<p>One quarter uses 24 fuel hopper positions, eight other rails around the tip and 18 between arms. The outside fuel path spans 200 rails. The two proposed loops share no X/Z positions.</p>
+<div class="note warn"><p><b>What the grid proves.</b> Both paths close and the counts work. Stops, powered rails, gates, clearances and both source bays are still to be placed. If the station adds track, recount that connection and update the <a href="#cycle">cycle calculation</a>.</p></div>
+<h2>One bank in cross section</h2>
+<div class="grid2">
+<figure>
+<div class="layers" aria-label="Layers of one furnace with a fuel hopper on its outside face">
+<span class="y">Y +2</span><span></span><span class="mat">Input rail</span>
+<span class="y">Y +1</span><span class="fuel">Fuel rail</span><span class="mat">Input hopper ↓</span>
+<span class="y">Y 0</span><span class="fuel">Fuel hopper →</span><span class="fire">Furnace</span>
+<span class="y">Y −1</span><span></span><span class="drain">Output → hub</span>
+</div>
+<figcaption>Mirror this arrangement across the central aisle. The output line runs along the bank toward the hub.</figcaption>
+</figure>
+<div><p>Feed the furnace from above and put fuel into its outside face. Leave the two middle blocks between banks for access. Put a hopper underneath each furnace, with the chain pointing toward the room.</p>
+<p>Keep turns and stops clear of active hopper positions. Run the cart up to speed before the first withdrawal. Verify that the source of rail power leaves every transfer hopper unlocked.</p>
+<p class="small">Core allowance before the hub and controls — 96 furnaces, 96 input hoppers, 96 fuel hoppers and 96 output hoppers. The two loop counts include all rail types.</p></div>
+</div>
+<h2>Inside the ring</h2>
+<table><thead><tr><th>Zone</th><th>Proposed placement and connections</th></tr></thead><tbody>
+<tr><td>Input room</td><td>Put loose items and boxes side by side. Keep empty boxes separate. Give the kelp chest, mode lever, room return chest and full indicator clear player access.</td></tr>
+<tr><td>Northwest</td><td>Reserve the D → A approach for the empty-cart check, waiting carts, two loading bays, merge and departure gate. The marker near (−4, −10) is a reference point. No final bay footprint yet.</td></tr>
+<tr><td>Fuel supply</td><td>Reserve a separate stop on the fuel loop, away from the input queue. Keep the two cart inventories isolated when stopping or loading.</td></tr>
+<tr><td>Under each arm</td><td>Route its two 12-hopper lines to one double-chest buffer. Two independently lockable hoppers under the buffer select room or storage.</td></tr>
+<tr><td>Below the room</td><td>Keep four room lines separate through the last hopper. Put the storage droppers on a common water channel. If the return chest sits higher, reserve room for four independent lifts.</td></tr>
+</tbody></table>
+<p>Next check the <a href="#arm">north arm prototype</a> before mirroring it. The exact room elevation, stream exit and vertical item lifts depend on the site.</p>
+</section>
+
+<section class="sheet" id="math" aria-labelledby="mt">
+<div class="kicker">Design calculations · 20 game ticks/s</div>
+<h1 id="mt">Timing and capacity</h1>
+<p class="lead">Each full cart carries ten seconds of work. The station has ten seconds to send the next one. Four carts give each individual cart forty seconds to get ready again.</p>
+<div class="jump"><a href="#values">Values</a><a href="#throughput">Output</a><a href="#dispatch">Dispatch</a><a href="#cycle">Travel</a><a href="#kelp">Fuel</a><a href="#sources">Mechanics</a></div>
+<h2 id="values">Fixed design values</h2>
+<p>Symbols are here so we can trace a calculation when a measurement changes. All calculations below use one configuration.</p>
+<table class="calc"><thead><tr><th>Key</th><th>Value</th><th>Definition</th></tr></thead><tbody>
+<tr><td>M</td><td>4</td><td>Arms visited by each input cart.</td></tr>
+<tr><td>B</td><td>12</td><td>Furnaces per bank, two banks per arm.</td></tr>
+<tr><td>F</td><td>24</td><td>Furnaces in one arm. Total M × F = 96.</td></tr>
+<tr><td>X</td><td>24 items</td><td>Per arm on a full pass. X = F, one item per furnace.</td></tr>
+<tr><td>Q</td><td>96 items</td><td>Whole input cart payload. Q = M × X.</td></tr>
+<tr><td>N</td><td>4 carts</td><td>Input fleet only. One more cart supplies fuel.</td></tr>
+<tr><td>T<sub>d</sub></td><td>10 s</td><td>Target spacing between full-cart departures, 200 game ticks.</td></tr>
+<tr><td>L<sub>m</sub></td><td>20 rails</td><td>One hub connection. The station may change the west-to-north count. <span class="tag est">Estimate</span></td></tr>
+<tr><td>L<sub>u</sub></td><td>4 rails</td><td>Extra positions at each input U-turn. Exact on the proposed grid. <span class="tag est">Estimate</span></td></tr>
+<tr><td>T<sub>o</sub></td><td>Unmeasured</td><td>Extra time beyond nominal rolling and loading, excluding deliberate waiting for a departure slot. Allow 5 s in the planning example only.</td></tr>
+</tbody></table>
+<h3>Mechanics assumed for vanilla Java</h3>
+<table class="calc"><thead><tr><th>Key</th><th>Value</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>T<sub>s</sub></td><td>10 s</td><td>One ordinary furnace smelt, 200 game ticks.</td></tr>
+<tr><td>H</td><td>2.5 items/s</td><td>One hopper transfer lane, one item per eight game ticks.</td></tr>
+<tr><td>H<sub>m</sub></td><td>20 items/s</td><td>Hopper cart extracting from a container. Hoppers below the rail handle withdrawals.</td></tr>
+<tr><td>D</td><td>5 items/s</td><td>One dropper with a reliable pulse every four game ticks and enough input.</td></tr>
+<tr><td>V</td><td>8 blocks/s</td><td>Standard straight track at speed. Using this rate on bends gives an estimate.</td></tr>
+<tr><td>K</td><td>20 smelts</td><td>One dried kelp block burning continuously for 200 seconds.</td></tr>
+</tbody></table>
+<h2 id="throughput">Why 24 per arm?</h2>
+<p>A single room hopper can carry the production of at most 25 continuously working furnaces. Choosing 24 leaves a little margin at each outlet and divides a full shulker into whole passes.</p>
+<div class="eq">Arm limit = H × T<sub>s</sub> = 2.5 × 10 = <strong>25 furnaces</strong><br>
+One bank = 12 ÷ 10 = 1.2 items/s<br>
+One arm = F ÷ T<sub>s</sub> = 2.4 items/s<br>
+All arms = M × F ÷ T<sub>s</sub> = <strong>9.6 items/s</strong><br>
+9.6 × 3,600 = <strong>34,560 items/h</strong><br>
+4H = 10 items/s → 0.4 items/s spare</div>
+<p>Each terminal hopper runs at 96% of its nominal rate. A module buffer smooths the batches. If all 24 arrive together, one uninterrupted hopper needs about 9.6 seconds to clear them.</p>
+<p>Each storage dropper needs 2.4 items/s. Its feed hopper caps it at 2.5 even if the clock can run faster. The shared destination must accept 9.6 items/s of <em>one</em> item type, or provide safe overflow.</p>
+<h3>How long does a full box take?</h3>
+<div class="eq">27 × 64 = 1,728 items<br>
+1,728 ÷ 96 = <strong>18 full carts</strong><br>
+18 × 10 s = 180 s of work per furnace</div>
+<p>Cart 18 leaves 170 seconds after cart 1. Allow another 10 seconds for its last recipe, plus initial loading, travel to the last furnace, hopper transfers and output travel. Three minutes describes the work at full throughput. The chest fills later.</p>
+<p>An empty double chest has 54 slots. For a single 64-stack output that is 3,456 items, exactly two boxes or six minutes at full output. Mixed stacks or existing contents reduce usable space.</p>
+
+<h2 id="dispatch">The station has one deadline</h2>
+<p>With one item delivered per furnace per visit, a gap longer than one smelt risks idle furnaces. Sustained gaps below ten seconds add inventory. Target ten seconds between visits at the same hopper.</p>
+<div class="eq">Work per arm = (X ÷ F) × T<sub>s</sub> = 10 s<br>
+T<sub>d</sub> = Q ÷ 9.6 = <strong>10 s</strong><br>
+T<sub>load</sub> = Q ÷ H<sub>m</sub> = 96 ÷ 20 = 4.8 s<br>
+T<sub>swap</sub> ≤ T<sub>d</sub> − T<sub>load</sub> = <strong>5.2 s</strong> (104 game ticks)</div>
+<p>The 5.2 seconds covers any work that blocks the next load, including source changes, clearing the gate and positioning the next cart. If these steps overlap, count only the time the loader is unavailable. More carts cannot compensate for a slower loader.</p>
+
+<h2 id="cycle">The fleet has a different deadline</h2>
+<p>Measure T<sub>c</sub> from a cart’s departure until that same cart is loaded and ready to depart again. Include travel, re-entry and all mandatory stops. Exclude the intentional hold until the next scheduled release.</p>
+<div class="eq">L = M × (F + L<sub>u</sub> + L<sub>m</sub>)<br>
+L = 4 × (24 + 4 + 20) = <strong>192 rails</strong><br>
+T<sub>c</sub> ≈ L ÷ V + T<sub>load</sub> + T<sub>o</sub><br>
+T<sub>c</sub> ≈ 192 ÷ 8 + 4.8 + T<sub>o</sub> = 28.8 s + T<sub>o</sub><br>
+N<sub>min</sub> = round up (T<sub>c</sub> ÷ T<sub>d</sub>)<br>
+T<sub>c</sub> ≤ N × T<sub>d</sub> = <strong>40 s</strong></div>
+<p>Three carts allow 30 seconds, leaving 1.2 seconds for everything beyond the estimate. Four allow 11.2 seconds. At the illustrative 5-second allowance, the cycle is 33.8 seconds and there are <b>6.2 seconds left</b>. Time spent on station changes is already part of the complete cycle. Do not add the station budget again.</p>
+<div class="note"><p><b>Measuring L<sub>m</sub>.</b> Count each non-furnace rail between adjacent arms, including the path through the selected bay. If only D → A changes, keep the other three at 20. Use the longer active source path for the fleet check and time off-track waits separately.</p></div>
+<div class="eq">L = 4 × (24 + 4) + L<sub>AB</sub> + L<sub>BC</sub> + L<sub>CD</sub> + L<sub>DA</sub><br>
+With three unchanged links, L = 172 + L<sub>DA</sub><br>
+8 extra rails on one link ≈ 1 extra second per lap</div>
+<h3>How much space could the hub use?</h3>
+<p>For four equal connections and an assumed five seconds of extra time, rearrange the fleet constraint. This is a planning ceiling and still depends on the separate station deadline.</p>
+<div class="eq">L<sub>m</sub> ≤ V × (N × T<sub>d</sub> − T<sub>load</sub> − T<sub>o</sub>) ÷ M − F − L<sub>u</sub><br>
+= 8 × (40 − 4.8 − 5) ÷ 4 − 24 − 4<br>
+= 32.4 → <strong>32 whole rail positions per link</strong></div>
+
+<h2 id="kelp">Fuel and uneven loads</h2>
+<div class="eq">Fuel delivery = 4 × 24 = <strong>96 dried kelp blocks</strong><br>
+96 × 20 = 1,920 possible smelts<br>
+96 ÷ 200 = 0.48 blocks/s = 1,728 blocks/h<br>
+200 fuel rails ÷ 8 + 96 ÷ 20 ≈ 29.8 s for a nominal loaded cycle</div>
+<p>Prime a small reserve in each furnace. Under sustained work each consumes a block every 200 seconds. Actual refills must account for uneven use. A cold full box needs 18 smelts per furnace, within one kelp block each if the feed stays continuous. A cold 37-item run can consume 37 blocks because fuel keeps burning after work ends.</p>
+<h3>Last cart rule</h3>
+<p>For J compatible items with sufficient cart space, full carts = floor(J ÷ 96). Dispatch a final cart if the remainder is positive. Mixed item types can occupy all five slots early, so continue loading more carts until both sources are drained.</p>
+<table><thead><tr><th>Input</th><th>Dispatches</th><th>Totals in A / B / C / D</th></tr></thead><tbody>
+<tr><td>1</td><td>1 partial</td><td>1 / 0 / 0 / 0</td></tr>
+<tr><td>37</td><td>1 partial</td><td>24 / 13 / 0 / 0</td></tr>
+<tr><td>95</td><td>1 partial</td><td>24 / 24 / 24 / 23</td></tr>
+<tr><td>96</td><td>1 full</td><td>24 / 24 / 24 / 24</td></tr>
+<tr><td>97</td><td>1 full + 1 partial</td><td>25 / 24 / 24 / 24</td></tr>
+<tr><td>1,728</td><td>18 full</td><td>432 / 432 / 432 / 432</td></tr>
+</tbody></table>
+<p class="small">Expected with one material and clear hoppers. The earliest furnaces receive the extra items on every partial run.</p>
+<h2 id="sources">Mechanics references</h2>
+<p class="small">Minecraft Wiki references for the assumptions above. Confirm behavior on the target vanilla Java release when testing.</p>
+<ul class="small">
+<li><a href="https://minecraft.wiki/w/Furnace">Furnace cycle</a> and <a href="https://minecraft.wiki/w/Smelting">fuel values and burn behavior</a>.</li>
+<li><a href="https://minecraft.wiki/w/Hopper">Hopper transfers</a>, <a href="https://minecraft.wiki/w/Minecart_with_Hopper">hopper minecart extraction</a>, <a href="https://minecraft.wiki/w/Minecart">minecart motion</a> and <a href="https://minecraft.wiki/w/Activator_Rail">activator rails</a>.</li>
+<li><a href="https://minecraft.wiki/w/Redstone_Comparator">Comparator fullness</a>, <a href="https://minecraft.wiki/w/Dropper">droppers</a> and <a href="https://minecraft.wiki/w/Clock_circuit">clock periods</a>.</li>
+<li><a href="https://minecraft.wiki/w/Dispenser">Dispenser behavior</a> and <a href="https://minecraft.wiki/w/Shulker_Box">shulker box placement and recovery</a>.</li>
+</ul>
+</section>
+
+<section class="sheet" id="circuits" aria-labelledby="ct">
+<div class="kicker">Redstone · Build order</div>
+<h1 id="ct">Circuit notebook</h1>
+<p class="lead">Prove one arm first. Once it reliably takes 24 items from a moving cart, work back toward the station and then through fuel, outputs and recovery.</p>
+<ol class="toc">
+<li><a href="#arm"><span>01</span>One furnace arm</a></li>
+<li><a href="#meter"><span>02</span>96-item loader</a></li>
+<li><a href="#fleet"><span>03</span>Cart queue and dispatch</a></li>
+<li><a href="#boxes"><span>04</span>Loose items and shulker boxes</a></li>
+<li><a href="#outlets"><span>05</span>Room and storage outputs</a></li>
+<li><a href="#fuel"><span>06</span>Kelp distribution</a></li>
+<li><a href="#control"><span>07</span>Startup, shutdown and faults</a></li>
+<li><a href="#trials"><span>08</span>Full-system trials</a></li>
+</ol>
+
+<article class="block" id="arm">
+<div class="row"><span class="code">01 / Distribution</span><span class="tag est">First prototype</span></div>
+<h2>One furnace arm</h2>
+<p>We need a loaded cart to lose exactly one item at each of 24 positions. A total of 24 transferred items alone cannot prove that the split is even.</p>
+<h3>Build the test track</h3>
+<ol>
+<li>Copy the <a href="#paths">north arm</a> from the grid. Place two 12-hopper rows three blocks apart. Run the four extra rails around the tip. Add a powered approach and a catch track beyond the last hopper.</li>
+<li>For the first test, point the hoppers into solid blocks so each holds its own sample. Keep all 24 unlocked. Number positions 1–12 outbound and 13–24 inbound in travel order.</li>
+<li>Start with empty hoppers. Manually put 96 identical items in the cart, get it to full speed before position 1 and let it cross once. Stop it beyond position 24.</li>
+<li>Count the items in each hopper and in the cart. Check positions 1, 12, 13 and 24 first. Adjust the run-up, power spacing or turn if any position takes two or misses.</li>
+<li>Repeat with operating furnaces and the actual fuel rail installed. Check for accidental hopper locking and power crossing between tracks.</li>
+</ol>
+<h3>Expected results for a single isolated arm</h3>
+<table><thead><tr><th>Load</th><th>Hoppers receiving one</th><th>Cart left</th></tr></thead><tbody>
+<tr><td>1</td><td>1 only</td><td>0</td></tr><tr><td>13</td><td>1–13</td><td>0</td></tr>
+<tr><td>24</td><td>1–24</td><td>0</td></tr><tr><td>37</td><td>1–24</td><td>13</td></tr>
+<tr><td>96</td><td>1–24</td><td>72</td></tr>
+</tbody></table>
+<p class="check"><strong>Pass condition.</strong> All 24 positions match on repeated runs. Record the approach, rail types, power locations, turn length and entry-to-exit time. A suggested starting trial is ten full passes with no skips or doubles.</p>
+</article>
+
+<article class="block" id="meter">
+<div class="row"><span class="code">02 / Loading</span><span class="tag open">Untested</span></div>
+<h2>96-item loader</h2>
+<p>Park an empty cart under the selected inventory. An activator rail controls suction. A timed window sets the full load and naturally lets a short batch leave.</p>
+<h3>Proposed sequence</h3>
+<ol><li>Confirm the bay has a cart, a nonempty source and permission to load. Keep collection disabled during entry.</li>
+<li>Give the stationary cart 96 active game ticks, equal to 48 redstone ticks. Disable collection before moving or changing a box.</li>
+<li>Release a nonempty cart at the next allowed departure. If the source runs out, let the timer finish and send the partial load. If nothing loaded, hold the cart and check the source.</li></ol>
+<h3>Still to solve</h3>
+<p>Choose the physical stop, release and timer. A comparator can establish empty versus nonempty. Its fullness bands cannot distinguish exactly 96 items. Measure the actual pickup window including the arrival and release ticks.</p>
+<p class="check"><strong>Pass condition.</strong> Try 0, 1, 37, 95, 96, 97 and 1,728 identical items. No empty dispatch. A full cart leaves with 96 every time, with at most 104 game ticks of non-loading work on the shared station.</p>
+</article>
+
+<article class="block" id="fleet">
+<div class="row"><span class="code">03 / Circulation</span><span class="tag open">Untested</span></div>
+<h2>Cart queue and dispatch</h2>
+<p>Return empty carts to gated waiting positions. Hold carts apart so they cannot push a parked cart through the loader. The first loaded cart starts the 200-game-tick dispatch clock. Every dispatch uses the same final gate.</p>
+<div class="eq">0 s · cart 1 → 10 s · cart 2 → 20 s · cart 3<br>30 s · cart 4 → 40 s · cart 1 again</div>
+<h3>Still to solve</h3>
+<p>Fit the holding positions and merge into the west-to-north route. Detect a returning cart separately from its inventory. A cart with leftovers must skip fresh loading. Hold it for a controlled retry, then stop and signal a fault if it fails to empty again. Prevent a retry from colliding with a scheduled dispatch.</p>
+<p class="check"><strong>Pass condition.</strong> Time departures at the common gate and arrivals at the same hopper. Sustain 200-game-tick spacing for a full box, with all four carts ready by their next slot. Time the longer of the two source paths.</p>
+</article>
+
+<article class="block" id="boxes">
+<div class="row"><span class="code">04 / Sources</span><span class="tag open">Untested</span></div>
+<h2>Loose items and shulker boxes</h2>
+<p>Use two labeled chests. One supplies the loose bay directly. The box chest feeds a dispenser that places a shulker above the second bay. Merge loaded carts onto the input loop. Raw materials never have to pass through a single shared hopper.</p>
+<h3>Proposed sequence</h3>
+<ol><li>Choose a ready bay and hold that choice for the entire load. If both are ready, alternate full dispatch opportunities. A single ready bay gets every opportunity.</li>
+<li>At the box bay, distinguish a placed empty box from a missing box. Wait for the cart to leave and interlock the next entry.</li>
+<li>Break the empty box with a piston, collect it on an isolated return path and confirm the loading space is clear before dispensing again.</li></ol>
+<h3>Still to solve</h3>
+<p>Lay out the two stops and source selector. Confirm empty boxes cannot enter an input cart. Test mixed smeltables that occupy all five slots before the timer expires. Keep incompatible items out of the system during normal use.</p>
+<p class="check"><strong>Pass condition.</strong> Run loose-only, box-only, both ready, an empty box followed by a full one, and a partial box. Recover one empty box per unloaded box. Every smeltable leaves the source, including the last few items.</p>
+</article>
+
+<article class="block" id="outlets">
+<div class="row"><span class="code">05 / Collection</span><span class="tag open">Untested</span></div>
+<h2>Room and storage outputs</h2>
+<p>Each pair of bank lines feeds one double chest. Place one hopper under each half. A master lever controls the two locks across all four arms. During a change, lock both briefly before enabling the selected outlet.</p>
+<table><thead><tr><th>Mode</th><th>Room hopper</th><th>Storage hopper</th></tr></thead><tbody>
+<tr><td>Room</td><td>Open to its own return lane</td><td>Locked</td></tr>
+<tr><td>Storage</td><td>Locked</td><td>Open to its dropper</td></tr>
+<tr><td>Switching</td><td>Locked</td><td>Locked</td></tr>
+</tbody></table>
+<p>Bring the four room lanes directly to the double chest, for example from the rear of both halves and the two ends. Keep each lane independent. In storage mode, clock each nonempty dropper into the stream. Keep the clock running until its dropper clears.</p>
+<h3>Still to solve</h3>
+<p>Choose the lift arrangement, high-fill threshold and safe storage overflow. Proposed switch behavior lets anything already past the selector finish at its previous destination. Buffered items follow the new selection. Switch after drain for a whole job going to one destination.</p>
+<p class="check"><strong>Pass condition.</strong> Test one full box in each mode and one switch under load. Reconcile totals at both destinations. Fill the room chest and block the sorter separately. New input must pause with space for all work already in progress.</p>
+</article>
+
+<article class="block" id="fuel">
+<div class="row"><span class="code">06 / Fuel</span><span class="tag open">Untested</span></div>
+<h2>Kelp distribution</h2>
+<p>Use one hopper cart on its own loop, with a dedicated kelp chest. Accumulate 96 dried kelp blocks, then send one per side hopper. Only release a full fuel cart. Prime a small reserve before enabling raw input.</p>
+<h3>Still to solve</h3>
+<p>Pick a reserve trigger and a way to avoid repeatedly feeding idle furnaces. Under full use one delivery covers 200 seconds. Small runs favor the early furnaces and make a simple wall-clock refill wasteful. Measure remaining stock after mixed loads. Stop new input if fuel is unavailable.</p>
+<p class="check"><strong>Pass condition.</strong> Verify the first lap supplies one per furnace. Run two consecutive full boxes across a burn boundary, then several small batches. Check fuel stock at both ends of every bank and handle leftovers before reloading.</p>
+</article>
+
+<article class="block" id="control">
+<div class="row"><span class="code">07 / Controls</span><span class="tag open">Untested</span></div>
+<h2>Startup, shutdown and faults</h2>
+<p>Keep input dispatch, fuel service and output draining independent. A pause in new work must leave a safe path for carts returning and for items already cooking.</p>
+<table><thead><tr><th>State</th><th>Expected behavior</th></tr></thead><tbody>
+<tr><td>Idle</td><td>Park carts, disable collection and stop empty dropper clocks. Wait for a ready source.</td></tr>
+<tr><td>Prime</td><td>Confirm fuel, a clear path, a selected destination and room for the next load.</td></tr>
+<tr><td>Run</td><td>Dispatch at the shared gate. Continue while either source has work and output is safe.</td></tr>
+<tr><td>Drain</td><td>Send the final partial cart. Let the last cart return, finish all smelts and clear outputs before parking.</td></tr>
+<tr><td>Hold</td><td>Stop new loading if blocked, out of fuel or missing a cart. Show the cause. Resume only after the route and cart count are reconciled.</td></tr>
+</tbody></table>
+<h3>Still to solve</h3>
+<p>Choose the actual sensors, fault latch and manual recovery control. Reserve enough buffer space for items already on carts, in hoppers and in furnaces. Check the loaded area covers the whole route and the water stream while running.</p>
+<p class="check"><strong>Pass condition.</strong> Interrupt a load, exhaust the fuel supply, block each destination and unload then reload the area in a test world. Recover without duplicating a dispatch, losing items or releasing two carts together.</p>
+</article>
+
+<article class="block" id="trials">
+<div class="row"><span class="code">08 / Acceptance</span><span class="tag open">No runs yet</span></div>
+<h2>Full-system trials</h2>
+<p>Use one known recipe first. Start with a clear system and record the Java version, route used, amount in, both output counts, empty boxes recovered, fuel used and time from first dispatch to final output.</p>
+<ul>
+<li>Test the <a href="#kelp">batch sizes</a> in the math section. Confirm every final partial load finishes without a button press.</li>
+<li>Run one box via each source and destination combination. Use 1,728 loose items as the equivalent loose load.</li>
+<li>Run adjacent boxes with no gap, then mixed valid inputs. Check every cart inventory and output buffer after drain.</li>
+<li>Measure steady output separately from startup and shutdown. The target over a settled 100-second window is 960 results. Compare several windows and check for growing queues.</li>
+</ul>
+<p class="check"><strong>Record each run.</strong> Add the setup, observation, result and next change to the <a href="#journal">journal</a>. Update the affected circuit and any dependent calculations in this same file.</p>
+<div class="writein">
+<h3>Trial record</h3>
+<p>Date ____________________ &nbsp; Java release ____________________ &nbsp; Tester ____________________</p>
+<p>Source ____________________ &nbsp; Destination ____________________ &nbsp; Recipe ____________________</p>
+<table><thead><tr><th>Job / cart</th><th>Items in</th><th>Room</th><th>Storage</th><th>Time and notes</th></tr></thead>
+<tbody>
+<tr><td>1 item</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>37 items</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>95 items</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>96 items</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>97 items</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Full box</td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Longest cart cycle _________________ &nbsp; Longest station changeover _________________</p>
+<p>Boxes recovered ___________________ &nbsp; Fuel used ___________________</p>
+<p>Observations</p><p>&nbsp;</p><p>Next change</p><p>&nbsp;</p>
+</div>
+</article>
+</section>
+
+<section class="sheet" id="journal" aria-labelledby="jt">
+<div class="kicker">Decision history · Oldest first</div>
+<h1 id="jt">Build journal</h1>
+<p class="lead">The plan shows what to build today. This journal keeps the decisions, discarded options and test results that got us here.</p>
+<div class="note"><p><b>How we update this file.</b> Change the current design where it lives, recalculate affected values and append a dated entry here. Preserve earlier entries. For a test, include the game version, setup, expected and observed numbers, then link to the affected section.</p></div>
+<h2><time datetime="2026-12-16">16 December 2026</time></h2>
+<p class="small">Initial design discussion, in decision order. Calculation and geometry checks only.</p>
+<div class="history">
+<article id="j01">
+<div class="code">01 · Requirements</div><h3>Keep two destinations and finish every batch</h3>
+<p>The build targets vanilla Java. One mode returns results to the input room. The other sends them to the existing storage system by water. Even a 37-item delivery should finish automatically. Two adjacent inputs are acceptable, and the fuel will be dried kelp blocks. <a href="#plan">Current plan</a></p>
+</article>
+<article id="j02">
+<div class="code">02 · Capacity</div><h3>Choose 24 furnaces per arm</h3>
+<p>We considered 20 furnaces for headroom and 25 for the full speed of a single hopper line. At 24 we get symmetrical banks of 12, a small output margin and exactly 18 passes per full box. Four room lanes feed one chest.</p>
+<p>We set aside the 8H return idea. Four droppers at five items per second could handle 20 items per second only with matching feeds. At 50 furnaces per arm the input rate would also reach 20 items per second, leaving a single loader no changeover time. <a href="#throughput">Output math</a></p>
+</article>
+<article id="j03">
+<div class="code">03 · Routing</div><h3>Reuse the fuel lap for input distribution</h3>
+<p>The first idea sent carts to one module at a time, potentially breaking them and passing their contents to local carts. With X items per arm, the old dispatch interval was X × T<sub>s</sub> ÷ (4F). At F = 20 and X = 40 that meant a departure every five seconds.</p>
+<p>Adopting one loop for all four arms removes the four-way switch and the breaker handoff. A full cart now carries 96 items, of which 24 go to each arm. Returning carts wait for the next departure. <a href="#fleet">Cart queue</a></p>
+</article>
+<article id="j04">
+<div class="code">04 · Layout and timing</div><h3>Move from three carts to four</h3>
+<p>We settled on the plus shape with a central machinery ring. Each arm goes 12 out and 12 back. We chose 20 rails for each connection from the suggested 15–20 range, plus a provisional four-rail turn.</p>
+<p>Before laying out the arms, three carts seemed plausible. At 192 rails, nominal travel plus loading is 28.8 seconds. Adding a fourth cart increases the extra time available from 1.2 to 11.2 seconds while leaving the ten-second dispatch interval unchanged. <a href="#cycle">Fleet math</a></p>
+</article>
+<article id="j05">
+<div class="code">05 · Interfaces</div><h3>Bring the carts to the source</h3>
+<p>Separate loose and box inputs avoid the mixed-chest sorter. The working proposal loads directly from a chest or a placed box. Ordinary hopper lines should handle the design target on each arm. We kept the two-outlet buffer proposal for later testing. <a href="#boxes">Source bays</a> · <a href="#outlets">Outputs</a></p>
+</article>
+<article id="j06">
+<div class="code">06 · Documentation</div><h3>Set one baseline and keep the history</h3>
+<p>This draft replaces the adjustable planning exercises with one set of values. The design still names L<sub>m</sub> so a real station measurement can replace the estimate without losing the reasoning. The circuit notebook keeps open mechanisms and their tests together. <a href="#values">Fixed values</a></p>
+</article>
+<article id="j07">
+<div class="code">07 · Proposed layout / Grid check</div><h3>Separate the input and fuel tracks</h3>
+<p>A first fuel path overlapped the input path in eight X/Z positions. Moving the fuel bends outward removed those overlaps. Counting every grid position yielded a closed 192-position input path and a separate closed 200-position fuel path, with 96 service positions on each.</p>
+<p>These coordinates are a first proposal. The loader fit, rail power, cart motion and transfers have not been tested in Minecraft. The next step is the <a href="#arm">one-arm trial</a>.</p>
+</article>
+<!-- Append dated decisions and test results here. Keep prior entries unchanged. -->
+</div>
+</section>
+</main>
+<footer><span>Super smelter · Java Edition · Draft 01</span><a href="#top" id="backtop">Back to top ↑</a></footer>
+</div>
+<script>
+(()=>{
+ const sheets=[...document.querySelectorAll('.sheet')],links=[...document.querySelectorAll('.tabs a')];
+ const paper=document.getElementById('paper');
+ const read=()=>{
+   const node=document.getElementById(location.hash.slice(1));
+   const active=node?.closest('.sheet') || sheets[0];
+   for(const s of sheets)s.hidden=s!==active;
+   links.forEach(a=>{
+     if(a.hash==='#'+active.id)a.setAttribute('aria-current','page');
+     else a.removeAttribute('aria-current');
+   });
+   document.title=active.querySelector('h1').textContent+' · Super smelter';
+   if(node && node!==active && active.contains(node)){
+     node.scrollIntoView({block:'start'});
+   }else window.scrollTo(0,0);
+ };
+ document.documentElement.classList.add('enhanced');
+ window.addEventListener('hashchange',read);
+ document.addEventListener('click',e=>{
+   const a=e.target.closest('a[href^="#"]');
+   if(a && a.hash===location.hash){e.preventDefault();read()}
+ });
+ const up=document.getElementById('backtop');
+ up.addEventListener('click',e=>{
+   e.preventDefault();
+   const sheet=sheets.find(s=>!s.hidden);
+   history.replaceState(null,'','#'+sheet.id);
+   window.scrollTo(0,0);
+ });
+ paper.hidden=false;
+ paper.addEventListener('click',()=>window.print());
+ read();
+})();
+</script>
+</body>
+</html>
