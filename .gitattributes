@@ -1,0 +1,6 @@
+* text=auto
+*.litematic binary
+*.nbt binary
+*.zip binary
+*.html text eol=lf
+*.py text eol=lf
